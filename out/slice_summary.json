@@ -1,0 +1,128 @@
+[
+ {
+  "project": "1_Wings_LW-PLA_spiral-vase",
+  "plate": 1,
+  "name": "Inner wing RIGHT",
+  "objects": 1,
+  "time": "1h 57m 27s",
+  "grams": "17.73",
+  "vase": "vase: 388 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
+ },
+ {
+  "project": "1_Wings_LW-PLA_spiral-vase",
+  "plate": 2,
+  "name": "Inner wing LEFT",
+  "objects": 1,
+  "time": "1h 57m 29s",
+  "grams": "17.73",
+  "vase": "vase: 388 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
+ },
+ {
+  "project": "1_Wings_LW-PLA_spiral-vase",
+  "plate": 3,
+  "name": "Outer wing RIGHT",
+  "objects": 1,
+  "time": "1h 31m 54s",
+  "grams": "13.90",
+  "vase": "vase: 394 layers, 0 interrupted, 0 incomplete (worst coverage 95 %)"
+ },
+ {
+  "project": "1_Wings_LW-PLA_spiral-vase",
+  "plate": 4,
+  "name": "Outer wing LEFT",
+  "objects": 1,
+  "time": "1h 31m 48s",
+  "grams": "13.90",
+  "vase": "vase: 394 layers, 0 interrupted, 0 incomplete (worst coverage 95 %)"
+ },
+ {
+  "project": "1_Wings_LW-PLA_spiral-vase",
+  "plate": 5,
+  "name": "Winglet RIGHT",
+  "objects": 1,
+  "time": "31m 33s",
+  "grams": "4.65",
+  "vase": "vase: 184 layers, 0 interrupted, 15 incomplete (worst coverage 34 %) [40.0, 40.3, 40.5, 40.8, 41.0, 41.2]"
+ },
+ {
+  "project": "1_Wings_LW-PLA_spiral-vase",
+  "plate": 6,
+  "name": "Winglet LEFT",
+  "objects": 1,
+  "time": "31m 34s",
+  "grams": "4.65",
+  "vase": "vase: 184 layers, 0 interrupted, 15 incomplete (worst coverage 34 %) [40.0, 40.3, 40.5, 40.8, 41.0, 41.2]"
+ },
+ {
+  "project": "2_Body_LW-PLA_normal",
+  "plate": 1,
+  "name": "Body FRONT",
+  "objects": 1,
+  "time": "1h 48m 21s",
+  "grams": "15.94",
+  "vase": ""
+ },
+ {
+  "project": "2_Body_LW-PLA_normal",
+  "plate": 2,
+  "name": "Body REAR",
+  "objects": 1,
+  "time": "1h 50m 36s",
+  "grams": "17.09",
+  "vase": ""
+ },
+ {
+  "project": "2_Body_LW-PLA_normal",
+  "plate": 3,
+  "name": "Canopy",
+  "objects": 1,
+  "time": "1h 43m 58s",
+  "grams": "17.05",
+  "vase": ""
+ },
+ {
+  "project": "4_Hinge-links_TPU",
+  "plate": 1,
+  "name": "10 hinge links",
+  "objects": 10,
+  "time": "6m 6s",
+  "grams": "1.28",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 1,
+  "name": "Nose (15 % infill)",
+  "objects": 1,
+  "time": "22m 55s",
+  "grams": "10.15",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 2,
+  "name": "Battery tray + O4 Lite tray + FC plate",
+  "objects": 3,
+  "time": "32m 5s",
+  "grams": "12.66",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 3,
+  "name": "Skid, motor mount, horns",
+  "objects": 5,
+  "time": "24m 33s",
+  "grams": "9.73",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 4,
+  "name": "22 joint keys",
+  "objects": 22,
+  "time": "16m 49s",
+  "grams": "6.82",
+  "vase": ""
+ }
+]

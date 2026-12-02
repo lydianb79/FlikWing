@@ -1,0 +1,18 @@
+.venv/
+.DS_Store
+__pycache__/
+*.pyc
+
+# working files of the build and slicing tools
+out/projects_work/
+out/slice_test/
+out/build.log
+out/wing_*_test.step
+out/wing_body_debug.brep
+
+# STEP files above GitHub's 100 MB limit: the wing panels are committed as .zip, the assembly is regenerated
+out/step/03_wing_*_LW-PLA-VASE.step
+out/step/04_wing_*_LW-PLA-VASE.step
+out/step/FlikWing_assembly.step
+out/slice*.log
+out/mass.txt
