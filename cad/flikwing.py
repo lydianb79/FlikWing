@@ -118,7 +118,8 @@ def layout():
     L["cam_z"] = 2.0
     sp = SERVO_POCKET
     xs, ys = (sp["x0"], sp["x0"] + SERVO["l"]), (sp["y0"], sp["y0"] + SERVO["w"])
-    L["servo_floor"] = min(G.surf(y, x, 1) for x in xs for y in ys) - SERVO["t"]
+    # 0.8 mm deeper than the servo needs: room for the flush cover on top of it
+    L["servo_floor"] = min(G.surf(y, x, 1) for x in xs for y in ys) - SERVO["t"] - SERVO_COVER["deepen"]
     L["servo_skin"] = min(L["servo_floor"] - G.surf(y, x, -1) for x in xs for y in ys)
     L["spar_wall"] = min(min(SPAR["z"] - SPAR["d"] / 2 - G.surf(y, SPAR["x"], -1), G.surf(y, SPAR["x"], 1) - SPAR["z"] - SPAR["d"] / 2)
                          for y in range(0, int(SPAR["half"]) + 1, 10))
@@ -564,7 +565,29 @@ def build_wing():
     inner = body.intersect(box(-50, 500, 0, Y_SPLIT_, -80, 80))
     outer = body.intersect(box(-50, 500, Y_SPLIT_, 400, -80, 120))
     print("ribs: %d" % n_ribs)
-    return inner, outer, build_winglet()
+    return inner, outer, build_winglet(), build_servo_cover(raw)
+
+
+def build_servo_cover(raw):
+    """Flush servo cover (PLA): the pocket outline shrunk by the fit, from the top of the servo up to the wing's own
+    skin (cut from the same loft, so it is flush), with a rounded slot over the outer end of the servo for the servo
+    arm. Flat underside: prints flat without support. Held by a strip of tape or a dot of UHU Por, removable."""
+    sc = SERVO_COVER
+    zb = L["servo_floor"] + SERVO["t"]
+    cover = prism(servo_pocket_pts(-sc["fit"]), zb, 80).intersect(raw)
+    sp = SERVO_POCKET
+    x0, x1 = sp["x0"] + sc["slot_end"], sp["x0"] + SERVO["l"] - sc["slot_end"]
+    y1 = sp["y0"] + SERVO["w"] + sc["slot_out"]
+    y0 = y1 - sc["slot_w"]
+    r = (y1 - y0) / 2
+    slot = box(x0 + r, x1 - r, y0, y1, -60, 80).fuse(cyl((x0 + r, (y0 + y1) / 2, -60), (x0 + r, (y0 + y1) / 2, 80), r)) \
+        .fuse(cyl((x1 - r, (y0 + y1) / 2, -60), (x1 - r, (y0 + y1) / 2, 80), r))
+    cover = cover.cut(slot).clean()
+    # thinnest point of the cover (it is the wing skin minus the flat underside)
+    pts = servo_pocket_pts(-sc["fit"])
+    tmin = min(G.surf(p[1], p[0], 1) for p in pts) - zb
+    assert tmin >= sc["min_t"], ("servo cover too thin", tmin)
+    return cover
 
 
 def winglet_outline():
@@ -765,7 +788,7 @@ def main():
     only = os.environ.get("FW_ONLY", "")
     X, Y, Z = (1, 0, 0), (0, 1, 0), (0, 0, 1)
     if only == "wing":
-        inner, outer, winglet = build_wing()
+        inner, outer, winglet, scover = build_wing()
         for nm, sh, rot in (("inner", inner, [(X, 90)]), ("outer", outer, [(X, 90)])):
             cq.exporters.export(cq.Workplane(obj=sh), os.path.join(OUT, "wing_%s_test.step" % nm))
             vase_check(to_print(sh, rot), nm, step=1.0)
@@ -783,7 +806,7 @@ def main():
         "13_belly_skid": (build_skid(), "PLA", RED, [(X, 90), (Z, 90)], (0, 0, -45)),
     })
     if only != "core":
-        inner, outer, winglet = build_wing()
+        inner, outer, winglet, scover = build_wing()
         cap, mplate = build_motor_mount()
         horn, key, hplate = build_horn(), build_key(), build_horn_plate()
         link, link_flat = build_hinge_link()
@@ -803,6 +826,8 @@ def main():
             "11_horn_L": (mirror_y(horn), "PLA", BLACK, [(X, 90)], (20, -60, 35)),
             "11b_horn_plate_R": (hplate, "PLA", BLACK, [], (20, 60, -25)),
             "11b_horn_plate_L": (mirror_y(hplate), "PLA", BLACK, [], (20, -60, -25)),
+            "11c_servo_cover_R": (scover, "PLA", BLACK, [], (0, 0, 30)),           # flat underside on the bed
+            "11c_servo_cover_L": (mirror_y(scover), "PLA", BLACK, [], (0, 0, 30)),
             "12_joint_key_x16": (key, "PLA", BLACK, [(Y, 90)], (0, 85, 0)),
             "14_hinge_link_x8": (link, "TPU", BLACK, link_flat, (0, 60, 30)),
         })

@@ -98,6 +98,7 @@ slots only work because every layer is one closed line. Print **one part per pla
 | `09_motor_cap`, `10_motor_plate` | 1 + 1 | PETG is safer next to the motor |
 | `11_horn_R`, `11_horn_L` | 1 + 1 | Pin horns. Lie flat (one profile), so the layers run along the arm. PETG or nylon if you have it |
 | `11b_horn_plate_R`, `_L` | 1 + 1 | Backing plates for the horn pins, flat |
+| `11c_servo_cover_R`, `_L` | 1 + 1 | Servo covers. Flat underside down; the top is the wing skin. Slot for the servo arm |
 | `12_joint_key_x16` | **18** | 8 × 16 × 2 mm, flat. 16 needed |
 | `13_belly_skid` | 1 | 1 mm shell. PLA, or TPU for more grip and less noise |
 
@@ -226,7 +227,11 @@ Dry-fit every step before gluing.
     The pin, the pocket walls and the backing plate share the load, as on the moulded pin horns.
 11. **Servo.** Centre it with a servo tester. Lay it flat in the pocket with the arm pointing up, straight ahead of
     the horn. Push the lead through the channel until it comes out of the root – it is an 8.6 × 3.6 mm slot, so a
-    standard servo plug passes. Fix the servo with a few drops of hot glue.
+    standard servo plug passes. Fix the servo with a few drops of hot glue. Mount the arm on the output shaft (at the
+    outer end of the pocket) pointing up, and hook up the pushrod.
+11b. **Servo cover.** Drop the PLA cover into the pocket opening: its flat underside rests on the servo and its top is
+    flush with the wing skin. The servo arm sticks out through the 24 × 6 mm slot, with room to swing either way and for
+    either servo orientation. Hold the cover with a strip of clear tape or a dot of UHU Por, so it comes off again.
 12. **Leading edge.** Run a strip of clear tape along the leading edge of both panels. The skin is a
     single foamed wall and this is what stops dents.
 

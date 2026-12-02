@@ -70,7 +70,8 @@ PROJECTS = {
                  [("PLA/13_belly_skid", 1, {}, "Belly skid", None), ("PLA/09_motor_cap", 1, HARD, "Motor cap", None),
                   ("PLA/10_motor_plate", 1, HARD, "Motor plate", None), ("PLA/11_horn_R", 1, {}, "Control horn right", None),
                   ("PLA/11_horn_L", 1, {}, "Control horn left", None),
-                  ("PLA/11b_horn_plate_R", 1, {}, "Horn backing plate right", None), ("PLA/11b_horn_plate_L", 1, {}, "Horn backing plate left", None)]),
+                  ("PLA/11b_horn_plate_R", 1, {}, "Horn backing plate right", None), ("PLA/11b_horn_plate_L", 1, {}, "Horn backing plate left", None),
+                  ("PLA/11c_servo_cover_R", 1, {}, "Servo cover right", None), ("PLA/11c_servo_cover_L", 1, {}, "Servo cover left", None)]),
                 ("18 joint keys", [("PLA/12_joint_key_x16", 18, {}, "Joint key", None)])]),
     "4_Hinge-links_TPU": dict(
         title="FlikWing 483 - 4 Hinge links (TPU)",

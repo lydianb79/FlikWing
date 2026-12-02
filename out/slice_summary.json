@@ -4,8 +4,8 @@
   "plate": 1,
   "name": "Inner wing RIGHT",
   "objects": 1,
-  "time": "1h 18m 4s",
-  "grams": "11.69",
+  "time": "1h 18m 16s",
+  "grams": "11.72",
   "vase": "vase: 346 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -13,8 +13,8 @@
   "plate": 2,
   "name": "Inner wing LEFT",
   "objects": 1,
-  "time": "1h 18m 2s",
-  "grams": "11.69",
+  "time": "1h 18m 14s",
+  "grams": "11.72",
   "vase": "vase: 346 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -49,8 +49,8 @@
   "plate": 2,
   "name": "Body REAR",
   "objects": 1,
-  "time": "2h 34m 16s",
-  "grams": "23.96",
+  "time": "2h 34m 20s",
+  "grams": "23.98",
   "vase": ""
  },
  {
@@ -58,7 +58,7 @@
   "plate": 3,
   "name": "Canopy",
   "objects": 1,
-  "time": "2h 32m 2s",
+  "time": "2h 32m 14s",
   "grams": "23.85",
   "vase": ""
  },
@@ -85,7 +85,7 @@
   "plate": 1,
   "name": "Nose (15 % infill)",
   "objects": 1,
-  "time": "28m 22s",
+  "time": "28m 23s",
   "grams": "12.04",
   "vase": ""
  },
@@ -102,9 +102,9 @@
   "project": "3_Hard-parts_PLA",
   "plate": 3,
   "name": "Skid, motor mount, horns",
-  "objects": 7,
-  "time": "25m 44s",
-  "grams": "10.16",
+  "objects": 9,
+  "time": "34m 44s",
+  "grams": "14.74",
   "vase": ""
  },
  {

@@ -106,7 +106,7 @@ def extras(data):
 
 
 def wing(tag):
-    return ["03_wing_inner_" + tag, "04_wing_outer_" + tag, "04c_winglet_cap_" + tag, "11_horn_" + tag, "11b_horn_plate_" + tag,
+    return ["03_wing_inner_" + tag, "04_wing_outer_" + tag, "04c_winglet_cap_" + tag, "11_horn_" + tag, "11b_horn_plate_" + tag, "11c_servo_cover_" + tag,
             "keys_split_" + tag, "hinge_links_" + tag, "servo_" + tag, "pushrod_" + tag]
 
 
@@ -165,13 +165,14 @@ def steps(mass):
              cam=(300, 42, 600, (250, 135, 5)),
              labels=[("hinge_line_R", "Cut here"), ("hinge_links_R", "4 TPU links under the skin"), ("11_horn_R", "Pin horn"), ("11b_horn_plate_R", "Backing plate")]),
         dict(title="Servo and pushrod",
-             text="Centre the servo first. Lay it flat in the pocket, arm pointing up. Push the lead through the slot until it comes out of the wing root. "
-                  "Fix with a few drops of hot glue, then fit the pushrod.",
-             need=["5 g servo + 100 mm extension lead", "Pushrod Ø1.2 mm", "Hot glue"],
+             text="Centre the servo first. Lay it flat in the pocket, arm pointing up, the output shaft at the outer end. Push the lead through the canal "
+                  "until it comes out of the wing root. Fix with a few drops of hot glue and fit the pushrod. Then drop the PLA cover into the pocket: it sits "
+                  "flush with the skin, the arm sticks out through its slot. Hold it with a strip of tape or a dot of UHU Por.",
+             need=["5 g servo + 100 mm extension lead", "Pushrod Ø1.2 mm", "Servo cover (Hard-parts project, plate 3)", "Hot glue, tape"],
              base=["03_wing_inner_R", "04_wing_outer_R", "04c_winglet_cap_R", "11_horn_R"],
-             new={"servo_R": (0, 0, 40), "pushrod_R": (0, 0, 26)},
+             new={"servo_R": (0, 0, 40), "pushrod_R": (0, 0, 26), "11c_servo_cover_R": (0, 0, 55)},
              cam=(250, 48, 480, (200, 110, 5)),
-             labels=[("servo_R", "Servo"), ("pushrod_R", "Pushrod"), ("11_horn_R", "Horn")]),
+             labels=[("servo_R", "Servo"), ("pushrod_R", "Pushrod"), ("11_horn_R", "Horn"), ("11c_servo_cover_R", "Servo cover (slot for the arm)")]),
         dict(title="Glue on the wings",
              text="Glue three flat keys into each side of the body. Feed the servo lead through the slot in the body side into the bay. Put glue on the root "
                   "face and on the spar and slide the wing on until the root sits flat. Keep glue off the last 1.5 mm behind the hinge, so the elevon stays free.",

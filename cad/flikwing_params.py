@@ -43,6 +43,8 @@ O4TRAY = dict(x0=23.6, l=33.0, w=31.0, t=1.6, post=1.5, gap=0.6)    # flat O4 Li
 # ---------------------------------------------------------------- wing
 SERVO_POCKET = dict(x0=156.0, y0=106.0)     # servo arm ends up at about y = 128, straight ahead of the horn
 HORN_Y = 128.0
+# flush servo cover: drops into the pocket opening, top = wing skin, flat underside on the servo; slot for the arm
+SERVO_COVER = dict(deepen=0.8, fit=0.15, slot_w=6.0, slot_end=2.0, slot_out=0.5, min_t=0.75)
 # pin horn (as the usual moulded ones): arm with 4 holes over the hinge line, base bar on the elevon, a pin through the
 # elevon and a backing plate underneath. x values are measured from the hinge line.
 HORN = dict(t=2.0, pin_x=10.0, pin_w=4.0, holes=(8.0, 11.5, 15.0, 18.5), hole_d=1.5, base=(2.0, 17.0), base_h=2.0,
