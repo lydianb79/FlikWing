@@ -43,6 +43,10 @@ O4TRAY = dict(x0=23.6, l=33.0, w=31.0, t=1.6, post=1.5, gap=0.6)    # flat O4 Li
 # ---------------------------------------------------------------- wing
 SERVO_POCKET = dict(x0=156.0, y0=106.0)     # servo arm ends up at about y = 128, straight ahead of the horn
 HORN_Y = 128.0
+# pin horn (as the usual moulded ones): arm with 4 holes over the hinge line, base bar on the elevon, a pin through the
+# elevon and a backing plate underneath. x values are measured from the hinge line.
+HORN = dict(t=2.0, pin_x=10.0, pin_w=4.0, holes=(8.0, 11.5, 15.0, 18.5), hole_d=1.5, base=(2.0, 17.0), base_h=2.0,
+            plate=(10.0, 8.0, 1.5), fit=0.15)
 SPLIT_KEYS_X = (165.0, 222.0)   # flat keys in the inner / outer panel joint (the wing is too thin for upright ones)
 ROOT_KEYS_X = (112.0, 140.0, 226.0)   # flat keys in the glued wing root
 KEY = dict(w=8.0, l=16.0, t=2.0, fit=0.3)

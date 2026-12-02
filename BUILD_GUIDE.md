@@ -96,7 +96,8 @@ slots only work because every layer is one closed line. Print **one part per pla
 | `07_o4_lite_tray` | 1 | Flat, posts up. **PETG is better** – the O4 Lite runs hot |
 | `08_fc_plate` | 1 | Flat, posts up. Diagonal slots take 20 × 20 to 25.5 × 25.5 mm |
 | `09_motor_cap`, `10_motor_plate` | 1 + 1 | PETG is safer next to the motor |
-| `11_horn_R`, `11_horn_L` | 1 + 1 | Flat |
+| `11_horn_R`, `11_horn_L` | 1 + 1 | Pin horns. Lie flat (one profile), so the layers run along the arm. PETG or nylon if you have it |
+| `11b_horn_plate_R`, `_L` | 1 + 1 | Backing plates for the horn pins, flat |
 | `12_joint_key_x16` | **18** | 8 × 16 × 2 mm, flat. 16 needed |
 | `13_belly_skid` | 1 | 1 mm shell. PLA, or TPU for more grip and less noise |
 
@@ -218,7 +219,11 @@ Dry-fit every step before gluing.
 9. **Hinge.** Glue four TPU links into the slots in the elevon (directly under the top skin), then into the
    matching slots in the wing. The bevel under the hinge gives the down-travel. A strip of tape along the top
    works instead of, or as well as, the links.
-10. **Horn.** Glue the horn into the pocket in the elevon, holes forward, above the hinge line.
+10. **Horn.** The elevon has a pin-shaped pocket on top, 10 mm behind the hinge; its floor is left closed so the
+    vase print stays one line. Pierce the floor with a 2 mm drill or a knife until the pin of the horn goes through
+    and sticks out about 1.6 mm underneath. Put CA on the pin and the base bar, push the horn in (arm forward, holes
+    straight above the hinge line), and push the backing plate onto the pin from below until it sits on the elevon.
+    The pin, the pocket walls and the backing plate share the load, as on the moulded pin horns.
 11. **Servo.** Centre it with a servo tester. Lay it flat in the pocket with the arm pointing up, straight ahead of
     the horn. Push the lead through the channel until it comes out of the root – it is an 8.6 × 3.6 mm slot, so a
     standard servo plug passes. Fix the servo with a few drops of hot glue.

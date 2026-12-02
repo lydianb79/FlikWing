@@ -106,7 +106,7 @@ def extras(data):
 
 
 def wing(tag):
-    return ["03_wing_inner_" + tag, "04_wing_outer_" + tag, "04c_winglet_cap_" + tag, "11_horn_" + tag,
+    return ["03_wing_inner_" + tag, "04_wing_outer_" + tag, "04c_winglet_cap_" + tag, "11_horn_" + tag, "11b_horn_plate_" + tag,
             "keys_split_" + tag, "hinge_links_" + tag, "servo_" + tag, "pushrod_" + tag]
 
 
@@ -157,12 +157,13 @@ def steps(mass):
              labels=[("03_wing_inner_R", "Inner wing"), ("04_wing_outer_R", "Outer wing"), ("keys_split_R", "3 keys"), ("04c_winglet_cap_R", "Tip cap (winglet sheet glues on)")]),
         dict(title="Cut the elevon free and hinge it",
              text="Cut through the top skin along the red line with a sharp knife: along the hinge (the groove underneath guides the blade) and across at "
-                  "both ends to the notches in the trailing edge. Sand a 1 mm gap. Glue four TPU links into the elevon slots, then into the wing. Glue the horn into its pocket.",
-             need=["Sharp knife", "4 TPU hinge links per wing", "Control horn", "CA glue"],
+                  "both ends to the notches in the trailing edge. Sand a 1 mm gap. Glue four TPU links into the elevon slots, then into the wing. Pierce the floor of the horn pocket with a 2 mm drill, push the horn's pin "
+                  "through the elevon and glue the backing plate onto it from below.",
+             need=["Sharp knife, 2 mm drill", "4 TPU hinge links per wing", "Pin horn + backing plate", "CA glue"],
              base=["03_wing_inner_R", "04_wing_outer_R", "04c_winglet_cap_R"],
-             new={"hinge_line_R": (0, 0, 0), "hinge_links_R": (0, 0, 26), "11_horn_R": (0, 0, 36)},
+             new={"hinge_line_R": (0, 0, 0), "hinge_links_R": (0, 0, 26), "11_horn_R": (0, 0, 36), "11b_horn_plate_R": (0, 0, -30)},
              cam=(300, 42, 600, (250, 135, 5)),
-             labels=[("hinge_line_R", "Cut here"), ("hinge_links_R", "4 TPU links under the skin"), ("11_horn_R", "Horn")]),
+             labels=[("hinge_line_R", "Cut here"), ("hinge_links_R", "4 TPU links under the skin"), ("11_horn_R", "Pin horn"), ("11b_horn_plate_R", "Backing plate")]),
         dict(title="Servo and pushrod",
              text="Centre the servo first. Lay it flat in the pocket, arm pointing up. Push the lead through the slot until it comes out of the wing root. "
                   "Fix with a few drops of hot glue, then fit the pushrod.",

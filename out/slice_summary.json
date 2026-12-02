@@ -4,8 +4,8 @@
   "plate": 1,
   "name": "Inner wing RIGHT",
   "objects": 1,
-  "time": "1h 18m 12s",
-  "grams": "11.70",
+  "time": "1h 18m 4s",
+  "grams": "11.69",
   "vase": "vase: 346 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -13,8 +13,8 @@
   "plate": 2,
   "name": "Inner wing LEFT",
   "objects": 1,
-  "time": "1h 18m 10s",
-  "grams": "11.70",
+  "time": "1h 18m 2s",
+  "grams": "11.69",
   "vase": "vase: 346 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -34,51 +34,6 @@
   "time": "54m 46s",
   "grams": "7.72",
   "vase": "vase: 341 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
- },
- {
-  "project": "3_Hard-parts_PLA",
-  "plate": 1,
-  "name": "Nose (15 % infill)",
-  "objects": 1,
-  "time": "28m 23s",
-  "grams": "12.04",
-  "vase": ""
- },
- {
-  "project": "3_Hard-parts_PLA",
-  "plate": 2,
-  "name": "Battery tray + O4 Lite tray + FC plate",
-  "objects": 3,
-  "time": "28m 24s",
-  "grams": "10.87",
-  "vase": ""
- },
- {
-  "project": "3_Hard-parts_PLA",
-  "plate": 3,
-  "name": "Skid, motor mount, horns",
-  "objects": 5,
-  "time": "24m 7s",
-  "grams": "9.75",
-  "vase": ""
- },
- {
-  "project": "3_Hard-parts_PLA",
-  "plate": 4,
-  "name": "18 joint keys",
-  "objects": 18,
-  "time": "13m 53s",
-  "grams": "5.60",
-  "vase": ""
- },
- {
-  "project": "4_Hinge-links_TPU",
-  "plate": 1,
-  "name": "10 hinge links",
-  "objects": 10,
-  "time": "6m 6s",
-  "grams": "1.28",
-  "vase": ""
  },
  {
   "project": "2_Body_LW-PLA_normal",
@@ -103,7 +58,7 @@
   "plate": 3,
   "name": "Canopy",
   "objects": 1,
-  "time": "2h 32m 10s",
+  "time": "2h 32m 2s",
   "grams": "23.85",
   "vase": ""
  },
@@ -123,6 +78,51 @@
   "objects": 2,
   "time": "59m 11s",
   "grams": "12.91",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 1,
+  "name": "Nose (15 % infill)",
+  "objects": 1,
+  "time": "28m 22s",
+  "grams": "12.04",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 2,
+  "name": "Battery tray + O4 Lite tray + FC plate",
+  "objects": 3,
+  "time": "28m 24s",
+  "grams": "10.87",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 3,
+  "name": "Skid, motor mount, horns",
+  "objects": 7,
+  "time": "25m 44s",
+  "grams": "10.16",
+  "vase": ""
+ },
+ {
+  "project": "3_Hard-parts_PLA",
+  "plate": 4,
+  "name": "18 joint keys",
+  "objects": 18,
+  "time": "13m 53s",
+  "grams": "5.60",
+  "vase": ""
+ },
+ {
+  "project": "4_Hinge-links_TPU",
+  "plate": 1,
+  "name": "10 hinge links",
+  "objects": 10,
+  "time": "6m 6s",
+  "grams": "1.28",
   "vase": ""
  }
 ]

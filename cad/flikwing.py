@@ -453,8 +453,11 @@ def servo_pocket_pts(grow=0.0):
 
 
 def horn_pocket_pts(grow=0.0):
-    hx = G.hinge_x(HORN_Y)
-    x0, x1, y0, y1 = hx + 7.0 - grow, hx + 17.2 + grow, HORN_Y - 1.1 - grow, HORN_Y + 1.1 + grow
+    """pocket for the horn pin, from the top; its 0.9 mm floor is pierced by hand after printing (a slot right through
+    the elevon would cut the vase layers in two)."""
+    hx = G.hinge_x(HORN_Y) + HORN["pin_x"]
+    a, b = (HORN["pin_w"] + 2 * HORN["fit"]) / 2, (HORN["t"] + 2 * HORN["fit"]) / 2
+    x0, x1, y0, y1 = hx - a - grow, hx + a + grow, HORN_Y - b - grow, HORN_Y + b + grow
     # both ends pointed: a flat end that lands on a layer leaves a 0.06 mm sliver the slicer cannot resolve
     return [(x0, y0), ((x0 + x1) / 2, y0 - (x1 - x0) / 2), (x1, y0), (x1, y1), ((x0 + x1) / 2, y1 + (x1 - x0) / 2), (x0, y1)]
 
@@ -530,7 +533,8 @@ def build_wing():
     link_top, link_bot = sunk(TOP_SKIN - 0.05), sunk(TOP_SKIN + HINGE_LINK["t"] + 0.3)
     # every link slot must stay clear of the horn pocket and the split keys: a link slot (under the top skin) next to
     # a pocket open to the top leaves a sliver of skin that the slicer drops (found by the G-code coverage check)
-    busy = [(HORN_Y - 1.1 - 5.1, HORN_Y + 1.1 + 5.1), (Y_SPLIT_ - 8.4 - 4.15 - 2.0, Y_SPLIT_ + 8.4)]
+    hp = [p[1] for p in horn_pocket_pts()]
+    busy = [(min(hp), max(hp)), (Y_SPLIT_ - 8.4 - 4.15 - 2.0, Y_SPLIT_ + 8.4)]
     for s0 in HINGE_S:
         s1 = s0 + 7 + HINGE_LINK["w"] + 0.6
         ys = [p0.y + s * h.y + u * nv.y for s, u in ((s0, 0), (s0 + 7, 7), (s1, -7), (s0 + 7, -7), (s1, 7))]
@@ -633,14 +637,56 @@ def build_motor_mount():
     return cap.clean(), plate_.cut(notch.intersect(box(x1 + 4, x1 + 10, -2, 2, zc + 4.5, zc + 30))).clean()
 
 
-def build_horn():
+def horn_frame():
+    """hinge x, elevon top and bottom z at the pin."""
     hx = G.hinge_x(HORN_Y)
-    z0 = G.surf(HORN_Y, hx, 1)
-    pts = [(7.2, -4.3), (17.0, -4.3), (17.0, 1.2), (3.5, 17.0), (-3.2, 17.0), (-3.2, 6.5), (7.2, 1.2)]
-    wp = cq.Workplane("XZ").polyline(pts).close().extrude(1.0, both=True)
-    for hz in (8.0, 11.0, 14.0):
-        wp = wp.cut(cq.Workplane("XZ").center(0, hz).circle(0.75).extrude(3, both=True))
-    return wp.val().translate(Vector(hx, HORN_Y, z0))
+    xp = hx + HORN["pin_x"]
+    return hx, G.surf(HORN_Y, xp, 1), G.surf(HORN_Y, xp, -1)
+
+
+def build_horn():
+    """Pin horn, in place on the right elevon: one flat profile (prints lying flat, so the layers run along the arm).
+    Arm with 4 pushrod holes straight above the hinge line, a base bar that follows the elevon's top surface, and a
+    4 x 2 mm pin that goes through the elevon and 1.6 mm past its underside for the backing plate."""
+    hr = HORN
+    hx, ztop, zbot = horn_frame()
+    xb0, xb1 = hr["base"]
+    zs = lambda dx: G.surf(HORN_Y, hx + dx, 1)                       # noqa: E731
+    top = max(zs(d) for d in (xb0, xb1, hr["pin_x"])) + hr["base_h"]
+    r = 3.0
+    zh = ztop + hr["holes"][-1]                                       # top hole height
+    arc = [(r * cos(radians(t)), zh + r * sin(radians(t))) for t in range(0, 181, 15)]   # right -> over the top -> left
+    prof = [(xb0, zs(xb0))] + [(xb0 + (xb1 - xb0) * k / 8, zs(xb0 + (xb1 - xb0) * k / 8)) for k in range(1, 9)] \
+        + [(xb1, top)] + arc + [(-r, ztop + hr["holes"][0] - 2.0), (xb0, top)]
+    # profile is (x relative to the hinge, absolute z); remove duplicates, keep order
+    seen, pts = set(), []
+    for p in prof:
+        k = (round(p[0], 3), round(p[1], 3))
+        if k not in seen:
+            seen.add(k)
+            pts.append(k)
+    horn = cq.Workplane("XZ").polyline(pts).close().extrude(hr["t"] / 2, both=True).val()
+    pw = hr["pin_w"] / 2
+    pin_end = zbot - hr["plate"][2] - 0.1
+    pin = cq.Workplane("XZ").polyline([(hr["pin_x"] - pw, zs(hr["pin_x"]) + 0.5), (hr["pin_x"] + pw, zs(hr["pin_x"]) + 0.5),
+                                       (hr["pin_x"] + pw, pin_end + 0.8), (hr["pin_x"] + pw - 0.8, pin_end),
+                                       (hr["pin_x"] - pw + 0.8, pin_end), (hr["pin_x"] - pw, pin_end + 0.8)]).close() \
+        .extrude(hr["t"] / 2, both=True).val()
+    horn = horn.fuse(pin)
+    for hz in hr["holes"]:
+        horn = horn.cut(cq.Workplane("XZ").center(0, ztop + hz).circle(hr["hole_d"] / 2).extrude(3, both=True).val())
+    return horn.translate(Vector(hx, HORN_Y, 0)).clean()
+
+
+def build_horn_plate():
+    """backing plate: clamps the horn pin under the elevon (rounded, with a slot for the pin)."""
+    hr = HORN
+    hx, ztop, zbot = horn_frame()
+    lx, ly, t = hr["plate"]
+    xp = hx + hr["pin_x"]
+    p = cq.Workplane("XY").rect(lx, ly).extrude(t).edges("|Z").fillet(2.0).val()
+    slot = cq.Workplane("XY").rect(hr["pin_w"] + 2 * hr["fit"], hr["t"] + 2 * hr["fit"]).extrude(t + 2).val().translate(Vector(0, 0, -1))
+    return p.cut(slot).translate(Vector(xp, HORN_Y, zbot - t))
 
 
 def build_key():
@@ -739,7 +785,7 @@ def main():
     if only != "core":
         inner, outer, winglet = build_wing()
         cap, mplate = build_motor_mount()
-        horn, key = build_horn(), build_key()
+        horn, key, hplate = build_horn(), build_key(), build_horn_plate()
         link, link_flat = build_hinge_link()
         # The A1 moves its bed along Y, so tall thin parts are turned with their long, stiff direction along Y.
         parts.update({
@@ -755,6 +801,8 @@ def main():
             "10_motor_plate": (mplate, "PLA", BLACK, [(Y, 90)], (75, 0, 0)),
             "11_horn_R": (horn, "PLA", BLACK, [(X, 90)], (20, 60, 35)),
             "11_horn_L": (mirror_y(horn), "PLA", BLACK, [(X, 90)], (20, -60, 35)),
+            "11b_horn_plate_R": (hplate, "PLA", BLACK, [], (20, 60, -25)),
+            "11b_horn_plate_L": (mirror_y(hplate), "PLA", BLACK, [], (20, -60, -25)),
             "12_joint_key_x16": (key, "PLA", BLACK, [(Y, 90)], (0, 85, 0)),
             "14_hinge_link_x8": (link, "TPU", BLACK, link_flat, (0, 60, 30)),
         })

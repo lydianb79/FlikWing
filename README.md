@@ -46,6 +46,7 @@ The red line is the model's planform drawn over the underside photo of the real 
   and in Bambu Studio's own G-code (no interrupted and no incomplete layer).
 - **Flat winglets like the original.** A light printed tip cap closes the open vase tip; the winglet is cut from
   2 mm coroplast with a DXF template (or printed, about 8 g heavier).
+- **Pin horns with backing plates**, like the usual moulded ones: the pin goes through the elevon, the plate clamps it from below.
 - **Keyed glue joints, elevons printed in place, a canopy that prints without support, PLA nose and skid.**
 
 | Top view, X-ray | Electronics bay |
