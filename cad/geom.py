@@ -122,7 +122,7 @@ def section_pts(a, sign=1, n=28):
 
 
 # elevons: from 1.5 mm outboard of the body to 9 mm before the tip; hinge line nearly unswept (measured)
-ELEVON = (Y_ROOT + 1.5, F - 9.0)
+ELEVON = (Y_ROOT + 2.5, F - 12.0)   # elevon span; a 1.5 mm gap is formed at both ends (inner: Y_ROOT+1 .. +2.5)
 HINGE_X = (238.0, 248.0)         # hinge x at the inner / outer elevon end
 
 

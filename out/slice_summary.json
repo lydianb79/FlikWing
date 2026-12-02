@@ -4,8 +4,8 @@
   "plate": 1,
   "name": "Inner wing RIGHT",
   "objects": 1,
-  "time": "1h 18m 16s",
-  "grams": "11.72",
+  "time": "1h 18m 10s",
+  "grams": "11.68",
   "vase": "vase: 346 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -13,8 +13,8 @@
   "plate": 2,
   "name": "Inner wing LEFT",
   "objects": 1,
-  "time": "1h 18m 14s",
-  "grams": "11.72",
+  "time": "1h 18m 8s",
+  "grams": "11.68",
   "vase": "vase: 346 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -22,8 +22,8 @@
   "plate": 3,
   "name": "Outer wing RIGHT",
   "objects": 1,
-  "time": "54m 46s",
-  "grams": "7.72",
+  "time": "54m 43s",
+  "grams": "7.73",
   "vase": "vase: 341 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -31,8 +31,8 @@
   "plate": 4,
   "name": "Outer wing LEFT",
   "objects": 1,
-  "time": "54m 46s",
-  "grams": "7.72",
+  "time": "54m 43s",
+  "grams": "7.73",
   "vase": "vase: 341 layers, 0 interrupted, 0 incomplete (worst coverage 100 %)"
  },
  {
@@ -58,7 +58,7 @@
   "plate": 3,
   "name": "Canopy",
   "objects": 1,
-  "time": "2h 32m 14s",
+  "time": "2h 31m 50s",
   "grams": "23.85",
   "vase": ""
  },
@@ -67,8 +67,8 @@
   "plate": 4,
   "name": "Winglet tip caps",
   "objects": 2,
-  "time": "19m 8s",
-  "grams": "2.86",
+  "time": "14m 37s",
+  "grams": "2.11",
   "vase": ""
  },
  {
@@ -76,8 +76,8 @@
   "plate": 5,
   "name": "OPTIONAL printed winglets (+10 g)",
   "objects": 2,
-  "time": "59m 11s",
-  "grams": "12.91",
+  "time": "54m 46s",
+  "grams": "12.18",
   "vase": ""
  },
  {
@@ -103,7 +103,7 @@
   "plate": 3,
   "name": "Skid, motor mount, horns",
   "objects": 9,
-  "time": "34m 44s",
+  "time": "34m 39s",
   "grams": "14.74",
   "vase": ""
  },

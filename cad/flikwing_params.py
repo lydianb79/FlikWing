@@ -58,6 +58,7 @@ RIB_A = dict(slope=0.9, c0=60, c1=330, step=45)      # ribs along the sweep: x =
 RIB_B = dict(slope=-0.5, c0=120, c1=460, step=48)    # crossing ribs
 HINGE_S = (4.0, 24.0, 93.5, 118.0)          # TPU hinge links along the hinge line, clear of the horn pocket and the split (asserted)
 HINGE_LINK = dict(l=13.0, w=9.4, t=0.8)
+ELEVON_GAP = 1.5                # clearance at both elevon ends, square to the hinge axis
 SKID = dict(x0=30.0, x1=250.0, w=8.0, t=1.0)
 NOSE_KEYS = ((16.0, 0.0),)      # (y, z) of the flat keys in the nose / body joint, mirrored, beside the camera pocket
 WINGLET = dict(t=1.2, h=70.0, plug=7.0, plug_off=0.7, plug_wall=1.2, flange=0.8, sheet=2.0)   # tip cap (plug + flange) + flat winglet

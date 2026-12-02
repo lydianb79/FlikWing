@@ -477,6 +477,21 @@ def channel_touch_y():
     return a[1]
 
 
+def end_gap(yg, h, under):
+    """groove + trailing-edge notch for one elevon end gap starting at spanwise station yg (the gap runs outboard)."""
+    gap = ELEVON_GAP
+    ang = math.degrees(math.atan2(h.y, h.x))
+    zr = 6.0                                           # above the highest skin over the elevon: flat top, then 45 deg
+    prof = [(0, -60), (0, 60), (gap, 60), (gap, zr), (gap + zr + 60, -60)]
+
+    def place(solid):
+        return solid.rotate(Vector(0, 0, 0), Vector(0, 0, 1), ang).translate(Vector(G.hinge_x(yg), yg, 0))
+    groove = place(cq.Workplane("XZ").polyline(prof).close().extrude(80.5).val().translate(Vector(0, 0.5, 0)))
+    u_te = G.te(yg) - G.hinge_x(yg)
+    notch = place(box(0, gap, -(u_te + 8), -(u_te - 1.5), -60, 60))        # through the thin trailing edge
+    return [under.intersect(groove), notch]
+
+
 def build_wing():
     raw = loft([Y_W] + list(range(80, int(G.F) - 4, 10)) + [G.F])   # no two stations closer than ~5 mm
     # Tools are copies of the wing itself moved down, never a separately lofted surface (AngelWing lesson:
@@ -528,9 +543,12 @@ def build_wing():
     nt = (nv * cos(beta) + w * sin(beta)).normalized()
     apex = p0 + w * 0.6
     wedge = halfspace(apex, h, nv, span).cut(halfspace(apex, h, nt, span))
-    cut.append(under.intersect(box(-50, 500, Y_W - 3, a1, -80, 80)).intersect(wedge))   # this order: OCC fails the other way round
-    for ae in (a0, a1):                                # cut guide notches in the trailing edge, both elevon ends
-        cut.append(box(G.te(ae) - 1.5, G.te(ae) + 6, ae - 0.4, ae + 0.4, -80, 80))
+    cut.append(under.intersect(box(-50, 500, Y_W - 3, a1 + ELEVON_GAP, -80, 80)).intersect(wedge))   # this order: OCC fails the other way round
+    # End gaps, square to the hinge axis (so a deflecting elevon end only slides in its own plane): a groove from below,
+    # up to the 0.8 mm top skin, 1.5 mm wide, with a 45 deg wall on its outboard side so it prints in vase mode.
+    # After printing the skin over it is cut along both groove edges and the strip falls out: a real 1.5 mm gap.
+    for yg in (a0 - ELEVON_GAP, a1):
+        cut += end_gap(yg, h, under)
     link_top, link_bot = sunk(TOP_SKIN - 0.05), sunk(TOP_SKIN + HINGE_LINK["t"] + 0.3)
     # every link slot must stay clear of the horn pocket and the split keys: a link slot (under the top skin) next to
     # a pocket open to the top leaves a sliver of skin that the slicer drops (found by the G-code coverage check)
@@ -614,8 +632,9 @@ def build_winglet():
     coroplast (or 3 mm Depron) with out/winglet_template.dxf and glued onto the flange with UHU Por or hot glue, like
     the flat-cut winglets of the original. Printed winglet: the same plug on a 1.2 mm LW-PLA plate - about 10 g heavier for both."""
     wl, y0 = WINGLET, G.F
-    plug = cq.Workplane("XZ").polyline(tip_section(wl["plug_off"], 0.04, 0.82)).close().extrude(wl["plug"]).val().translate(Vector(0, y0, 0))
-    hole = cq.Workplane("XZ").polyline(tip_section(wl["plug_off"] + wl["plug_wall"], 0.07, 0.78)).close().extrude(wl["plug"] + 1) \
+    xh = (G.hinge_x(y0) - 3.0 - G.le(y0)) / G.chord(y0)      # plug stays ahead of the hinge (the tip strip behind it is bevelled underneath)
+    plug = cq.Workplane("XZ").polyline(tip_section(wl["plug_off"], 0.04, xh)).close().extrude(wl["plug"]).val().translate(Vector(0, y0, 0))
+    hole = cq.Workplane("XZ").polyline(tip_section(wl["plug_off"] + wl["plug_wall"], 0.07, xh - 0.04)).close().extrude(wl["plug"] + 1) \
         .val().translate(Vector(0, y0 + 0.5, 0))
     plug = plug.cut(hole)
     flange = cq.Workplane("XZ").polyline(tip_section(0.0, 0.0, 1.0, 36)).close().extrude(-wl["flange"]).val().translate(Vector(0, y0, 0))

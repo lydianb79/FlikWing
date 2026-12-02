@@ -213,10 +213,17 @@ Dry-fit every step before gluing.
 7. **Tip cap and winglet.** Put CA on the plug of the tip cap and push it into the open wing tip until the flange
    sits flat. Glue the coroplast winglet onto the flange with UHU Por or hot glue (CA does not hold on PP), standing
    upright, its long edge along the tip.
-8. **Cut the elevon free.** On the top surface, cut through the skin along the hinge line with a
-   sharp knife – the V-groove underneath guides the blade. At both ends, cut across the chord from the
-   end of the groove to the small notch in the trailing edge; the inner notch is 1.5 mm from the root,
-   so the elevon stays clear of the body. Sand the two top edges until there is a gap of about 1 mm.
+8. **Cut the elevon free.**
+   - **Hinge line:** on the top surface, cut through the skin along the hinge line with a sharp knife – the V-groove
+     underneath guides the blade. Sand the two top edges until there is a gap of about 1 mm (that gap is the
+     up-throw; the V-groove gives the down-throw).
+   - **Both ends:** each end of the elevon already has a **1.5 mm gap** printed in, as a groove from below that only
+     the 0.8 mm top skin bridges. Turn the wing over, run the knife along both edges of the groove through that skin,
+     and the 1.5 mm strip falls out. The trailing edge is already notched there. The gaps are square to the hinge
+     axis, not to the wing, so a deflecting elevon end slides past its neighbour instead of swinging into it; they
+     look very slightly slanted, which is correct. The inner gap is 1 mm from the root, so the elevon stays clear of
+     the body; the outer gap leaves a 10 mm fixed strip at the tip for the winglet.
+   - Check that each elevon swings freely through ±30° before you fit the hinge links.
 9. **Hinge.** Glue four TPU links into the slots in the elevon (directly under the top skin), then into the
    matching slots in the wing. The bevel under the hinge gives the down-travel. A strip of tape along the top
    works instead of, or as well as, the links.

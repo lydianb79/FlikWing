@@ -156,8 +156,9 @@ def steps(mass):
              cam=(255, 38, 700, (220, 150, 5)),
              labels=[("03_wing_inner_R", "Inner wing"), ("04_wing_outer_R", "Outer wing"), ("keys_split_R", "3 keys"), ("04c_winglet_cap_R", "Tip cap (winglet sheet glues on)")]),
         dict(title="Cut the elevon free and hinge it",
-             text="Cut through the top skin along the red line with a sharp knife: along the hinge (the groove underneath guides the blade) and across at "
-                  "both ends to the notches in the trailing edge. Sand a 1 mm gap. Glue four TPU links into the elevon slots, then into the wing. Pierce the floor of the horn pocket with a 2 mm drill, push the horn's pin "
+             text="Cut through the top skin along the hinge with a sharp knife (the groove underneath guides the blade) and sand a 1 mm gap. At both "
+                  "ends a 1.5 mm gap is printed in as a groove from below: cut the thin skin over it along both groove edges and the strip falls out. "
+                  "Check that the elevon swings freely. Glue four TPU links into the elevon slots, then into the wing. Pierce the floor of the horn pocket with a 2 mm drill, push the horn's pin "
                   "through the elevon and glue the backing plate onto it from below.",
              need=["Sharp knife, 2 mm drill", "4 TPU hinge links per wing", "Pin horn + backing plate", "CA glue"],
              base=["03_wing_inner_R", "04_wing_outer_R", "04c_winglet_cap_R"],
