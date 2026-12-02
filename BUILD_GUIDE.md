@@ -44,25 +44,28 @@ plate has already been sliced once by Bambu Studio. Times and weights are the sl
 
 | Project | Plate | Content | Time | Filament |
 |---|---|---|---|---|
-| `FlikWing_1_Wings_LW-PLA_spiral-vase` | 1 | Inner wing RIGHT | 1 h 18 | 11.7 g |
-|  | 2 | Inner wing LEFT | 1 h 18 | 11.7 g |
-|  | 3 | Outer wing RIGHT | 55 min | 7.7 g |
-|  | 4 | Outer wing LEFT | 55 min | 7.7 g |
-| `FlikWing_2_Body_LW-PLA_normal` | 1 | Body FRONT | 2 h 23 | 21.7 g |
-|  | 2 | Body REAR | 2 h 34 | 24.0 g |
-|  | 3 | Canopy | 2 h 32 | 23.9 g |
-|  | 4 | Winglet tip caps | 19 min | 2.9 g |
-|  | 5 | OPTIONAL printed winglets (+10 g) | 59 min | 12.9 g |
-| `FlikWing_3_Hard-parts_PLA` | 1 | Nose (15 % infill) | 28 min | 12.0 g |
-|  | 2 | Battery tray + O4 Lite tray + FC plate | 28 min | 10.9 g |
-|  | 3 | Skid, motor mount, horns | 24 min | 9.8 g |
-|  | 4 | 18 joint keys | 14 min | 5.6 g |
-| `FlikWing_4_Hinge-links_TPU` | 1 | 10 hinge links | 6 min | 1.3 g |
+| `FlikWing_1_Wings_LW-PLA_spiral-vase` | 1 | Inner wing RIGHT | 1 h 24 | 11.7 g |
+|  | 2 | Inner wing LEFT | 1 h 24 | 11.7 g |
+|  | 3 | Outer wing RIGHT | 1 h 01 | 7.7 g |
+|  | 4 | Outer wing LEFT | 1 h 01 | 7.7 g |
+| `FlikWing_2_Body_LW-PLA_normal` | 1 | Body FRONT | 2 h 52 | 21.8 g |
+|  | 2 | Body REAR | 3 h 03 | 24.0 g |
+|  | 3 | Canopy | 2 h 41 | 23.8 g |
+|  | 4 | Winglet tip caps | 22 min | 2.1 g |
+|  | 5 | OPTIONAL printed winglets (+10 g) | 1 h 02 | 12.2 g |
+| `FlikWing_3_Hard-parts_PLA` | 1 | Nose (15 % infill) | 38 min | 12.0 g |
+|  | 2 | Battery tray + O4 Lite tray + FC plate | 36 min | 10.8 g |
+|  | 3 | Skid, motor mount, horns | 43 min | 14.7 g |
+|  | 4 | 18 joint keys | 20 min | 5.6 g |
+| `FlikWing_4_Hinge-links_TPU` | 1 | 10 hinge links | 12 min | 1.2 g |
 
-About 14 hours of printing in total (without the optional plate).
+About 16 hours of printing in total (without the optional plate), including the A1's own start routine.
 
-The filament presets are Bambu PLA Aero, Bambu PLA Basic and Bambu TPU 95A: **if you use another LW-PLA,
-change the filament preset** (temperature and flow) and keep everything else.
+Baked into every project: Bambu Lab A1, 0.4 mm nozzle, **Textured PEI plate**, the A1's own start routine, and
+Bambu's filament presets **PLA Aero** (220 °C, flow 0.6, fan 60–80 %, bed 65 °C), **eSUN PLA+** for the hard parts (220 °C, bed 65 °C; pick *Bambu PLA Tough+* instead if that is your PLA+)
+and **TPU 95A** (230 °C, bed 45 °C). These are Bambu's tuned values for exactly these filaments, and the weights in
+this guide come from them. **If you use another LW-PLA, change only the filament preset** (see section 3) and keep
+everything else.
 
 All tall parts are turned with their long, stiff side along Y, because the A1 moves its bed along Y.
 Do not re-arrange or auto-orient them.
@@ -123,11 +126,10 @@ Cut two winglets from **2 mm coroplast** (or 3 mm Depron) with `out/winglet_temp
 | Slice gap closing radius (Quality → Precision) | **0.001 mm** – the rib slits are only 0.12 mm wide and the default of 0.049 closes them |
 | Bottom shell layers | 3 |
 | Layer height / line width | 0.24 mm / 0.42 mm |
-| Nozzle temperature | 240–250 °C (foaming range – calibrate) |
-| Flow ratio | ≈ 0.50–0.55 once foaming (calibrate) |
-| Bed | 55–60 °C, textured PEI, glue stick |
-| Speed | 30–40 mm/s outer wall |
-| Part cooling | 0–20 % |
+| Filament preset | Bambu PLA Aero: 220 °C, flow ratio 0.6, part cooling 60–80 % (baked in) |
+| Other LW-PLA (e.g. colorFabb LW-PLA) | 240–250 °C (foaming range), flow ≈ 0.50–0.55, part cooling 0–20 % – calibrate |
+| Bed | 65 °C, Textured PEI plate (glue stick for the tall wing panels) |
+| Speed | 40 mm/s outer wall, acceleration 2000–3000 mm/s² |
 | Brim | 5 mm outer brim |
 
 How it works: each rib is a 0.12 mm slit running from the underside up to 0.8 mm below the top skin.
@@ -140,8 +142,8 @@ from the servo pocket to the root (the wire channel).
 there, that the spar tube is round and takes the carbon tube, and that the two beads of each rib have
 fused. If ribs are missing, the gap closing radius is still at its default.
 
-Calibration: print a single-wall cube at 250 °C and lower the flow ratio until the wall measures
-0.45–0.50 mm. Use that flow for all LW-PLA parts.
+Calibration (only needed for another LW-PLA, or if your wings come out much heavier than the weights in section 8):
+print a single-wall cube and lower the flow ratio until the wall measures 0.45–0.50 mm. Use that flow for all LW-PLA parts.
 
 ### LW-PLA normal mode (body, canopy, tip caps)
 
@@ -321,7 +323,7 @@ is no airflow: do not leave the air unit powered for more than a minute or two w
 | Battery (Tattu 3S 750) | 68 |
 | **Flying weight** | **≈ 300** |
 
-Printed weights are Bambu Studio's filament figures with the Bambu PLA Aero / PLA Basic presets. Because the
+Printed weights are Bambu Studio's filament figures with the Bambu PLA Aero / eSUN PLA+ presets. Because the
 battery sits ahead of the CG, weight saved behind the CG counts double.
 
 Run `.venv/bin/python cad/massprops.py` for the full table and the battery positions it implies.

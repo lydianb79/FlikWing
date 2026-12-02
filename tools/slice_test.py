@@ -11,14 +11,18 @@ WORK = os.path.join(ROOT, "out", "slice_test")
 
 
 def resolve(kind, name):
+    """Bambu preset with everything it inherits AND includes. The A1 machine profile keeps its start, end,
+    layer-change, filament-change and timelapse G-code in separate template files listed under "include"; without
+    them the project silently gets the generic start code of fdm_machine_common (fixed 205 C nozzle, no A1 routine)."""
     with open(os.path.join(PROF, kind, name + ".json")) as f:
         d = json.load(f)
-    if d.get("inherits"):
-        base = resolve(kind, d["inherits"])
-        base.update(d)
-        d = base
-    d.pop("inherits", None)
-    return d
+    merged = resolve(kind, d["inherits"]) if d.get("inherits") else {}
+    for inc in d.get("include", []):
+        merged.update({k: v for k, v in resolve(kind, inc).items() if k not in ("name", "instantiation", "setting_id")})
+    merged.update(d)
+    for k in ("inherits", "include"):
+        merged.pop(k, None)
+    return merged
 
 
 def main():

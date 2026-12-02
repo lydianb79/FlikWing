@@ -57,8 +57,8 @@ PROJECTS = {
                 ("OPTIONAL printed winglets (+10 g)", [("LW-PLA/04d_winglet_printed_R_optional", 1, WINGLET_SET, "Printed winglet right", None),
                                                       ("LW-PLA/04d_winglet_printed_L_optional", 1, WINGLET_SET, "Printed winglet left", None)])]),
     "3_Hard-parts_PLA": dict(
-        title="FlikWing 483 - 3 Hard parts and trays (PLA)",
-        process="0.20mm Standard @BBL A1", filament="Bambu PLA Basic @BBL A1",
+        title="FlikWing 483 - 3 Hard parts and trays (PLA+)",
+        process="0.20mm Standard @BBL A1", filament="eSUN PLA+ @BBL A1",      # PLA+ (use Bambu PLA Tough+ @BBL A1 for Tough+)
         settings={"wall_loops": "3", "top_shell_layers": "4", "bottom_shell_layers": "4", "sparse_infill_density": "100%",
                   "sparse_infill_pattern": "zig-zag", "enable_support": "0", "brim_type": "auto_brim"},
         plates=[("Nose (15 % infill)", [("PLA/01_nose", 1, {"wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3",
@@ -83,14 +83,18 @@ PROJECTS = {
 
 # ---------------------------------------------------------------- presets
 def resolve(kind, name):
+    """Bambu preset with everything it inherits AND includes. The A1 machine profile keeps its start, end,
+    layer-change, filament-change and timelapse G-code in separate template files listed under "include"; without
+    them the project silently gets the generic start code of fdm_machine_common (fixed 205 C nozzle, no A1 routine)."""
     with open(os.path.join(PROF, kind, name + ".json")) as f:
         d = json.load(f)
-    if d.get("inherits"):
-        base = resolve(kind, d["inherits"])
-        base.update(d)
-        d = base
-    d.pop("inherits", None)
-    return d
+    merged = resolve(kind, d["inherits"]) if d.get("inherits") else {}
+    for inc in d.get("include", []):
+        merged.update({k: v for k, v in resolve(kind, inc).items() if k not in ("name", "instantiation", "setting_id")})
+    merged.update(d)
+    for k in ("inherits", "include"):
+        merged.pop(k, None)
+    return merged
 
 
 def write_presets(work, proj):
@@ -310,6 +314,11 @@ def main():
         assert code == 0 and os.path.exists(os.path.join(work, "seed.3mf")), log
         with zipfile.ZipFile(os.path.join(work, "seed.3mf")) as z:
             settings = z.read("Metadata/project_settings.config").decode()
+        # The command line seeds the project with the Cool Plate, which heats the bed to only 35 C for PLA / LW-PLA.
+        # The A1 ships with the Textured PEI plate: set it, so the bed gets the filament's textured-plate temperature.
+        cfg = json.loads(settings)
+        cfg["curr_bed_type"] = "Textured PEI Plate"
+        settings = json.dumps(cfg, indent=4)
         # 2. assemble all plates
         plates, summary = [], []
         for pi, (plate_name, plate) in enumerate(proj["plates"]):

@@ -26,7 +26,7 @@ battery deck and a tray that keep the O4 Lite inside the fuselage.
 | Video | DJI O3/O4 | DJI O4 Lite, **inside** the pod |
 | Flying weight | flies well at 280–300 g | ≈ 300 g with a Tattu 3S 750 (≈ 38 g/dm²) |
 | Centre of gravity | – | **139 mm behind the nose tip** (two bumps on the underside) |
-| Print time | – | ≈ 14 h on a Bambu Lab A1 |
+| Print time | – | ≈ 16 h on a Bambu Lab A1 |
 
 The red line is the model's planform drawn over the underside photo of the real Flik:
 
@@ -67,10 +67,11 @@ with a 0.4 mm nozzle.
 |---|---|---|
 | `FlikWing_1_Wings_LW-PLA_spiral-vase.3mf` | Inner wings, outer wings (4 plates) | LW-PLA, spiral vase |
 | `FlikWing_2_Body_LW-PLA_normal.3mf` | Body front and rear, canopy, winglet tip caps, optional printed winglets (5 plates) | LW-PLA, 1 wall + 3 % infill |
-| `FlikWing_3_Hard-parts_PLA.3mf` | Nose; battery deck + O4 Lite tray + FC plate; skid, motor mount, horns; joint keys (4 plates) | PLA |
+| `FlikWing_3_Hard-parts_PLA.3mf` | Nose; battery deck + O4 Lite tray + FC plate; skid, motor mount, horns, servo covers; joint keys (4 plates) | PLA+ |
 | `FlikWing_4_Hinge-links_TPU.3mf` | Hinge links (1 plate) | TPU |
 
-The filament presets are Bambu PLA Aero, PLA Basic and TPU 95A. With another LW-PLA, change the filament
+Baked in: Bambu Lab A1, 0.4 mm nozzle, Textured PEI plate, the A1's own start routine, and Bambu's presets
+PLA Aero (220 °C, flow 0.6) for the foam parts, eSUN PLA+ for the hard parts and TPU 95A. With another LW-PLA, change the filament
 preset and keep the rest. **Print a 25 mm test of an inner wing first** to check the ribs and the spar fit.
 
 The same parts are in [`out/stl/`](out/stl) as single STLs in print orientation, and in
