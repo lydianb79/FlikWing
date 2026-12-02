@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "cad"))
 import massprops as MP  # noqa: E402
 
-PACK = "3S 1100 LiPo"
+PACK = MP.P.REF_PACK
 
 
 def main():
@@ -22,7 +22,7 @@ def main():
     mass = MP.compute(data)
     pk = next(p for p in mass["packs"] if p["name"] == PACK)
     mass.update(total=pk["auw"], wing_loading=pk["loading"], pack=PACK)
-    payload = dict(geo=data["geo"], mass=mass, parts=data["parts"] + hw)
+    payload = dict(geo=data["geo"], mass=mass, parts=[p for p in data["parts"] if "optional" not in p["name"]] + hw)
     with open(os.path.join(ROOT, "tools", "assembly_template.html")) as f:
         html = f.read()
     html = html.replace("/*DATA*/null", json.dumps(payload, separators=(",", ":"), ensure_ascii=False))

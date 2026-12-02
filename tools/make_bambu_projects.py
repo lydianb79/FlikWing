@@ -33,6 +33,8 @@ VASE = {"spiral_mode": "1", "slice_closing_radius": "0.001", "bottom_shell_layer
         "sparse_infill_density": "0%", "wall_loops": "1", "brim_type": "outer_only", "brim_width": "5",
         "enable_support": "0", "resolution": "0.008", "wall_generator": "classic", "outer_wall_speed": "40",
         "default_acceleration": "3000", "outer_wall_acceleration": "2000"}
+WINGLET_SET = {"wall_loops": "2", "top_shell_layers": "3", "bottom_shell_layers": "3", "sparse_infill_density": "15%",
+               "brim_width": "3"}
 PROJECTS = {
     "1_Wings_LW-PLA_spiral-vase": dict(
         title="FlikWing 483 - 1 Wings (LW-PLA, spiral vase mode)",
@@ -40,9 +42,7 @@ PROJECTS = {
         plates=[("Inner wing RIGHT", [("LW-PLA-VASE/03_wing_inner_R", 1, {}, "Inner wing right", "03_wing_inner")]),
                 ("Inner wing LEFT", [("LW-PLA-VASE/03_wing_inner_L", 1, {}, "Inner wing left", None)]),
                 ("Outer wing RIGHT", [("LW-PLA-VASE/04_wing_outer_R", 1, {}, "Outer wing right", "04_wing_outer")]),
-                ("Outer wing LEFT", [("LW-PLA-VASE/04_wing_outer_L", 1, {}, "Outer wing left", None)]),
-                ("Winglet RIGHT", [("LW-PLA-VASE/04c_winglet_R", 1, {}, "Winglet right", "04c_winglet")]),
-                ("Winglet LEFT", [("LW-PLA-VASE/04c_winglet_L", 1, {}, "Winglet left", None)])]),
+                ("Outer wing LEFT", [("LW-PLA-VASE/04_wing_outer_L", 1, {}, "Outer wing left", None)])]),
     "2_Body_LW-PLA_normal": dict(
         title="FlikWing 483 - 2 Body (LW-PLA, normal mode: 1 wall + 3 % infill)",
         process="0.24mm Draft @BBL A1", filament="Bambu PLA Aero @BBL A1",
@@ -51,7 +51,11 @@ PROJECTS = {
                        "reduce_crossing_wall": "1", "seam_position": "back"}, **SLOW),
         plates=[("Body FRONT", [("LW-PLA/02a_body_front", 1, {}, "Body front", "02a_body_front")]),
                 ("Body REAR", [("LW-PLA/02b_body_rear", 1, {}, "Body rear", "02b_body_rear")]),
-                ("Canopy", [("LW-PLA/05_canopy", 1, {"wall_loops": "2", "brim_width": "5"}, "Canopy", "05_canopy")])]),
+                ("Canopy", [("LW-PLA/05_canopy", 1, {"brim_width": "5"}, "Canopy", "05_canopy")]),
+                ("Winglet tip caps", [("LW-PLA/04c_winglet_cap_R", 1, WINGLET_SET, "Winglet tip cap right", None),
+                                      ("LW-PLA/04c_winglet_cap_L", 1, WINGLET_SET, "Winglet tip cap left", None)]),
+                ("OPTIONAL printed winglets (+10 g)", [("LW-PLA/04d_winglet_printed_R_optional", 1, WINGLET_SET, "Printed winglet right", None),
+                                                      ("LW-PLA/04d_winglet_printed_L_optional", 1, WINGLET_SET, "Printed winglet left", None)])]),
     "3_Hard-parts_PLA": dict(
         title="FlikWing 483 - 3 Hard parts and trays (PLA)",
         process="0.20mm Standard @BBL A1", filament="Bambu PLA Basic @BBL A1",
@@ -66,7 +70,7 @@ PROJECTS = {
                  [("PLA/13_belly_skid", 1, {}, "Belly skid", None), ("PLA/09_motor_cap", 1, HARD, "Motor cap", None),
                   ("PLA/10_motor_plate", 1, HARD, "Motor plate", None), ("PLA/11_horn_R", 1, {}, "Control horn right", None),
                   ("PLA/11_horn_L", 1, {}, "Control horn left", None)]),
-                ("22 joint keys", [("PLA/12_joint_key_x20", 22, {}, "Joint key", None)])]),
+                ("18 joint keys", [("PLA/12_joint_key_x16", 18, {}, "Joint key", None)])]),
     "4_Hinge-links_TPU": dict(
         title="FlikWing 483 - 4 Hinge links (TPU)",
         process="0.20mm Standard @BBL A1", filament="Bambu TPU 95A @BBL A1",

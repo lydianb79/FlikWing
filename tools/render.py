@@ -107,7 +107,8 @@ def load():
 
 def main():
     d, hw = load()
-    parts = d["parts"]
+    parts = [p for p in d["parts"] if "optional" not in p["name"]]
+    parts += [h for h in hw if h["name"].startswith("Winglets")]      # the sheet winglets belong to the outside view
     if len(sys.argv) > 1 and sys.argv[1] == "check":
         out, view = sys.argv[2], sys.argv[3]
         sel = [p for p in parts + hw if not sys.argv[4:] or any(s in p["name"] for s in sys.argv[4:])]
@@ -119,7 +120,7 @@ def main():
     render(parts, os.path.join(img, "top.png"), "top")
     render(parts, os.path.join(img, "underside.png"), "under")
     render(parts, os.path.join(img, "exploded.png"), "iso", explode=1.0)
-    xr = [p for p in parts if p["name"] not in ("05_canopy",)] + hw
+    xr = [p for p in parts if p["name"] not in ("05_canopy",)] + [h for h in hw if not h["name"].startswith("Winglets")]
     render(xr, os.path.join(img, "xray.png"), "top", alpha={"LW-PLA": 0.25, "LW-PLA-VASE": 0.35, "PLA": 0.9})
     bay = [p for p in parts if p["name"] in ("02a_body_front", "02b_body_rear", "06_battery_tray", "07_o4_lite_tray", "08_fc_plate", "01_nose")] + hw
     render(bay, os.path.join(img, "bay.png"), "iso", zoom=1.7)

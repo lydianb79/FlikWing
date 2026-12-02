@@ -50,21 +50,9 @@ def extras(data):
     out.append(k)
     for sg, tag in ((1, "R"), (-1, "L")):
         k = M("keys_split_" + tag, TEAL)
-        for x in P.SPLIT_KEYS_X:
+        for x in list(P.SPLIT_KEYS_X) + [G.hinge_x(G.Y_SPLIT) + 12]:
             z = G.zmid(G.Y_SPLIT, x)
-            k.box(x - kt, x + kt, sg * (G.Y_SPLIT - kl), sg * (G.Y_SPLIT + kl), z - kw, z + kw)
-        xe = G.hinge_x(G.Y_SPLIT) + 12
-        z = G.zmid(G.Y_SPLIT, xe)
-        k.box(xe - kw, xe + kw, sg * (G.Y_SPLIT - kl), sg * (G.Y_SPLIT + kl), z - kt, z + kt)
-        out.append(k)
-        k = M("keys_winglet_" + tag, TEAL)
-        (py, pz), (ny, nz), ph = G.spine(G.A_SPLIT)
-        for xc in (0.30, 0.55):
-            xu, zu = G.local(G.A_SPLIT, xc, 1)
-            xl, zl = G.local(G.A_SPLIT, xc, -1)
-            c = G.world(G.A_SPLIT, (xu + xl) / 2, (zu + zl) / 2 + 0.6, sg)
-            t = (0, sg * cos(ph), sin(ph))
-            k.cyl([c[i] - t[i] * kl for i in range(3)], [c[i] + t[i] * kl for i in range(3)], 3.0, n=4)
+            k.box(x - kw, x + kw, sg * (G.Y_SPLIT - kl), sg * (G.Y_SPLIT + kl), z - kt, z + kt)
         out.append(k)
         kr = M("keys_root_" + tag, TEAL)
         for x in P.ROOT_KEYS_X:
@@ -100,7 +88,7 @@ def extras(data):
     # electronics: same meshes as the viewer
     import hardware as HW
     names = {"Battery": "battery", "DJI O4 Lite air unit": "o4", "O4 Lite camera": "camera", "Flight controller": "fc",
-             "Carbon spar": "spar", "Motor": "motor"}
+             "Carbon spar": "spar", "Motor": "motor", "ESC": "esc"}
     for d in HW.hardware(data):
         for k, v in names.items():
             if d["name"].startswith(k):
@@ -111,19 +99,19 @@ def extras(data):
     out.append(mg)
     cg = M("cg_marks", RED)
     for sg in (-1, 1):
-        z = G.surf(40, G.X_CG, -1)
-        cg.cyl((G.X_CG, sg * 40, z - 5), (G.X_CG, sg * 40, z + 0.5), 4.0, n=20)
+        z = G.surf(60, G.X_CG, -1)
+        cg.cyl((G.X_CG, sg * 60, z - 5), (G.X_CG, sg * 60, z + 0.5), 4.0, n=20)
     out.append(cg)
     return [m.d for m in out]
 
 
 def wing(tag):
-    return ["03_wing_inner_" + tag, "04_wing_outer_" + tag, "04c_winglet_" + tag, "11_horn_" + tag,
-            "keys_split_" + tag, "keys_winglet_" + tag, "hinge_links_" + tag, "servo_" + tag, "pushrod_" + tag]
+    return ["03_wing_inner_" + tag, "04_wing_outer_" + tag, "04c_winglet_cap_" + tag, "11_horn_" + tag,
+            "keys_split_" + tag, "hinge_links_" + tag, "servo_" + tag, "pushrod_" + tag]
 
 
 BODY = ["01_nose", "02a_body_front", "02b_body_rear", "keys_nose", "keys_mid", "spar", "13_belly_skid", "09_motor_cap", "10_motor_plate", "motor"]
-BAY = ["camera", "07_o4_lite_tray", "o4", "06_battery_tray", "battery", "08_fc_plate", "fc"]
+BAY = ["camera", "07_o4_lite_tray", "o4", "esc", "06_battery_tray", "battery", "08_fc_plate", "fc"]
 WINGS = wing("R") + wing("L") + ["keys_root_R", "keys_root_L"]
 
 
@@ -159,18 +147,19 @@ def steps(mass):
              cam=(52, -22, 680, (200, 0, 0)),
              labels=[("13_belly_skid", "Belly skid"), ("09_motor_cap", "Motor cap (glued)"), ("10_motor_plate", "Motor plate (screwed)"), ("motor", "Motor + prop")]),
         dict(title="Build each wing: panels and winglet",
-             text="Glue two upright keys and one flat elevon key into the inner panel and push the outer panel on. Then the winglet with two keys. "
-                  "The elevon is still attached by its top skin, so everything lines up by itself. Same for the left wing.",
-             need=["Inner + outer wing, winglet (Wings project)", "5 joint keys per wing", "CA glue"],
+             text="Glue three flat keys into the inner panel (two in the wing, one in the elevon) and push the outer panel on. The elevon is still "
+                  "attached by its top skin, so everything lines up by itself. Then glue the tip cap into the open wing tip and the winglet (cut from 2 mm coroplast, UHU Por or hot glue) onto its flange. "
+                  "Same for the left wing.",
+             need=["Inner + outer wing (Wings project), winglet (Body project)", "3 joint keys per wing", "CA glue"],
              base=["03_wing_inner_R"],
-             new={"04_wing_outer_R": (0, 60, 0), "keys_split_R": (0, 28, 0), "04c_winglet_R": (0, 95, 25), "keys_winglet_R": (0, 70, 15)},
+             new={"04_wing_outer_R": (0, 60, 0), "keys_split_R": (0, 28, 0), "04c_winglet_cap_R": (0, 70, 0)},
              cam=(255, 38, 700, (220, 150, 5)),
-             labels=[("03_wing_inner_R", "Inner wing"), ("04_wing_outer_R", "Outer wing"), ("keys_split_R", "3 keys"), ("04c_winglet_R", "Winglet"), ("keys_winglet_R", "2 keys")]),
+             labels=[("03_wing_inner_R", "Inner wing"), ("04_wing_outer_R", "Outer wing"), ("keys_split_R", "3 keys"), ("04c_winglet_cap_R", "Tip cap (winglet sheet glues on)")]),
         dict(title="Cut the elevon free and hinge it",
              text="Cut through the top skin along the red line with a sharp knife: along the hinge (the groove underneath guides the blade) and across at "
                   "both ends to the notches in the trailing edge. Sand a 1 mm gap. Glue four TPU links into the elevon slots, then into the wing. Glue the horn into its pocket.",
              need=["Sharp knife", "4 TPU hinge links per wing", "Control horn", "CA glue"],
-             base=["03_wing_inner_R", "04_wing_outer_R", "04c_winglet_R"],
+             base=["03_wing_inner_R", "04_wing_outer_R", "04c_winglet_cap_R"],
              new={"hinge_line_R": (0, 0, 0), "hinge_links_R": (0, 0, 26), "11_horn_R": (0, 0, 36)},
              cam=(300, 42, 600, (250, 135, 5)),
              labels=[("hinge_line_R", "Cut here"), ("hinge_links_R", "4 TPU links under the skin"), ("11_horn_R", "Horn")]),
@@ -178,7 +167,7 @@ def steps(mass):
              text="Centre the servo first. Lay it flat in the pocket, arm pointing up. Push the lead through the slot until it comes out of the wing root. "
                   "Fix with a few drops of hot glue, then fit the pushrod.",
              need=["5 g servo + 100 mm extension lead", "Pushrod Ø1.2 mm", "Hot glue"],
-             base=["03_wing_inner_R", "04_wing_outer_R", "04c_winglet_R", "11_horn_R"],
+             base=["03_wing_inner_R", "04_wing_outer_R", "04c_winglet_cap_R", "11_horn_R"],
              new={"servo_R": (0, 0, 40), "pushrod_R": (0, 0, 26)},
              cam=(250, 48, 480, (200, 110, 5)),
              labels=[("servo_R", "Servo"), ("pushrod_R", "Pushrod"), ("11_horn_R", "Horn")]),
@@ -192,21 +181,22 @@ def steps(mass):
              labels=[("keys_root_R", "3 keys"), ("03_wing_inner_R", "Slide on and glue"), ("03_wing_inner_L", "Slide on and glue")]),
         dict(title="O4 Lite tray and camera",
              text="Push the camera into the nose pocket from behind until it sits 2 mm behind the face (15° uptilt is built in) and fix it with a drop of hot glue. "
-                  "Screw the O4 Lite onto the four posts of the tray (M2 × 5 self-tapping), lay the camera cable through the front notch and "
-                  "stick the tray to the bay floor right behind the nose with foam tape. The NACA duct blows onto it.",
+                  "Turn the O4 Lite so that its camera connector faces forward, screw it onto the four posts of the flat tray (M2 × 5 self-tapping) and plug the "
+                  "camera in: the cable runs straight back through the tunnel in the nose, with no bend at the connector. Stick the tray to the bay floor right "
+                  "behind the nose with foam tape.",
              need=["O4 Lite tray (Hard-parts project, plate 2)", "DJI O4 Lite + camera", "4 × M2 × 5 screws, foam tape"],
-             base=BODY + WINGS, new={"camera": (-50, 0, 0), "07_o4_lite_tray": (0, 0, 50), "o4": (0, 0, 80)},
-             cam=(214, 46, 430, (60, 0, 5)),
-             labels=[("camera", "Camera"), ("07_o4_lite_tray", "O4 Lite tray"), ("o4", "O4 Lite")]),
-        dict(title="Battery tray and flight controller",
-             text="Stick the battery tray to the floor behind the O4 tray (feet down, front stop forward) and the FC plate behind it. Screw the Wing Mini onto the "
-                  "plate (its slots take 20 and 25.5 mm). Plug in the servo leads. The battery sits on velcro with a strap through the slots; set its front edge "
-                  "on the tray scale: " + scale + ".",
-             need=["Battery tray + FC plate (plate 2)", "SpeedyBee F405 Wing Mini, receiver", "Velcro, 15 mm strap, foam tape"],
+             base=BODY + WINGS, new={"camera": (-50, 0, 0), "07_o4_lite_tray": (0, 0, 40), "o4": (0, 0, 65)},
+             cam=(214, 46, 430, (60, 0, 0)),
+             labels=[("camera", "Camera"), ("07_o4_lite_tray", "O4 Lite tray"), ("o4", "O4 Lite – connector forward")]),
+        dict(title="ESC, battery deck and flight controller",
+             text="Lay the ESC on the floor behind the O4 Lite, motor leads aft. Stand the battery deck over both: its skirts straddle the O4 tray and the ESC "
+                  "and stand on the floor. Stick the skirts down. The FC plate goes behind the deck; screw the Wing Mini on (slots for 20 and 25.5 mm) and plug "
+                  "in the servo leads. The battery sits on velcro with a strap through the slots over the ESC; set its front edge on the deck scale: " + scale + ".",
+             need=["Battery deck + FC plate (plate 2)", "SpeedyBee F405 Wing Mini, receiver, ESC", "Velcro, 15 mm strap, foam tape"],
              base=BODY + WINGS + ["camera", "07_o4_lite_tray", "o4"],
-             new={"06_battery_tray": (0, 0, 70), "battery": (0, 0, 120), "08_fc_plate": (0, 0, 60), "fc": (0, 0, 95)},
-             cam=(214, 42, 520, (110, 0, 10)),
-             labels=[("06_battery_tray", "Battery tray (5 mm scale)"), ("battery", "Battery"), ("08_fc_plate", "FC plate"), ("fc", "Wing Mini")]),
+             new={"esc": (0, 0, 40), "06_battery_tray": (0, 0, 75), "battery": (0, 0, 120), "08_fc_plate": (0, 0, 60), "fc": (0, 0, 95)},
+             cam=(214, 42, 520, (90, 0, 5)),
+             labels=[("esc", "ESC"), ("06_battery_tray", "Battery deck (5 mm scale)"), ("battery", "Battery"), ("08_fc_plate", "FC plate"), ("fc", "Wing Mini")]),
         dict(title="Canopy",
              text="Glue two Ø5 × 2 magnets into the rear bulkhead and two into the canopy (check polarity). The canopy hooks in at the front with its two tongues "
                   "and snaps down at the rear. Keep the NACA duct and the rear vents free.",

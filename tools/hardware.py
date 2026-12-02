@@ -32,6 +32,17 @@ class M:
             self.d["idx"] += [i[0], i[1], i[2], i[0], i[2], i[3]]
         return self
 
+    def plate_y(self, outline, y0, y1):
+        """flat plate: convex outline (x, z), from y0 to y1."""
+        a = [self.v((x, y0, z)) for x, z in outline]
+        b = [self.v((x, y1, z)) for x, z in outline]
+        n = len(outline)
+        for k in range(1, n - 1):
+            self.d["idx"] += [a[0], a[k], a[k + 1], b[0], b[k + 1], b[k]]
+        for k in range(n):
+            self.d["idx"] += [a[k], b[k], b[(k + 1) % n], a[k], b[(k + 1) % n], a[(k + 1) % n]]
+        return self
+
     def cyl(self, p0, p1, r, n=24):
         ax = [p1[i] - p0[i] for i in range(3)]
         ln = sqrt(sum(a * a for a in ax))
@@ -54,7 +65,7 @@ class M:
         return self
 
 
-def hardware(data, pack="3S 1100 LiPo"):
+def hardware(data, pack=P.REF_PACK):
     lz = data["geo"]["layout"]
     out = []
     mass = MP.compute(data)
@@ -65,9 +76,11 @@ def hardware(data, pack="3S 1100 LiPo"):
     bz = lz["bat_bottom"]
     out.append(M("Battery " + pack, (0.95, 0.76, 0.22), (0, 0, 140)).box(bx0, bx0 + l, -w / 2, w / 2, bz, bz + h))
     t = P.O4TRAY
-    x0 = t["x0"] + t["t"] + t["post"]
-    out.append(M("DJI O4 Lite air unit", (0.25, 0.55, 0.98), (0, 0, 120)).box(x0, x0 + P.O4["h"], -P.O4["w"] / 2, P.O4["w"] / 2,
-                                                                         t["zc"] - P.O4["l"] / 2, t["zc"] + P.O4["l"] / 2))
+    zo = P.FLOOR_Z + t["t"] + t["post"]
+    x0 = t["x0"] + (t["l"] - P.O4["l"]) / 2
+    out.append(M("DJI O4 Lite air unit", (0.25, 0.55, 0.98), (0, 0, 80)).box(x0, x0 + P.O4["l"], -P.O4["w"] / 2, P.O4["w"] / 2, zo, zo + P.O4["h"]))
+    ex = P.BTRAY["x0"] + P.BTRAY["l"]
+    out.append(M("ESC", (0.55, 0.25, 0.85), (0, 0, 70)).box(ex - 32, ex - 4, -8, 8, P.FLOOR_Z, P.FLOOR_Z + 5.5))
     cz, c = lz["cam_z"], P.CAM
     cam = M("O4 Lite camera", (0.15, 0.2, 0.45), (-60, 0, 0))
     cam.box(c["recess"], c["recess"] + c["d"], -c["w"] / 2, c["w"] / 2, cz - c["h"] / 2, cz + c["h"] / 2, rot_y=-c["tilt"], pivot=(0, 0, cz))
@@ -90,6 +103,13 @@ def hardware(data, pack="3S 1100 LiPo"):
         a = 2 * pi * k / 3 + pi / 2
         mot.cyl((x1 + 29, 0, zc), (x1 + 29 + 3 * sin(a) * 0, 37 * cos(a), zc + 37 * sin(a)), 3.0, n=8)
     out.append(mot)
+    import flikwing as FW
+    wl = M("Winglets (2 mm coroplast)", (0.20, 0.35, 0.75), (0, 0, 0))
+    y0 = G.F + P.WINGLET["flange"]
+    for sg in (-1, 1):
+        a, b = sorted((sg * y0, sg * (y0 + P.WINGLET["sheet"])))
+        wl.plate_y(FW.winglet_outline(), a, b)
+    out.append(wl)
     return [m.d for m in out]
 
 

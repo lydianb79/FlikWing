@@ -124,22 +124,23 @@ def layout():
                          for y in range(0, int(SPAR["half"]) + 1, 10))
     # floor thickness under the bay and the width of the floor at tray level
     L["floor_min"] = min(FLOOR_Z - G.pod_at(x)[2] for x in range(int(BAY_X[0]), int(BAY_X[1]) + 1, 2))
-    t = O4TRAY
-    L["floor_w_o4"] = 2 * min(G.pod_halfwidth(x, FLOOR_Z + 0.5, SKIN) for x in (t["x0"], t["x0"] + t["foot"]))
-    # upright O4 Lite: the board corners must clear the canopy roof (incl. its 45 deg tent) and the floor
-    bx = t["x0"] + t["t"] + t["post"]
-    zb0, zb1 = t["zc"] - O4["w"] / 2, t["zc"] + O4["w"] / 2
-    L["o4_top_clear"] = min(min(G.pod_roof(x, O4["w"] / 2, SKIN), G.pod_roof(x, 0, SKIN) + TENT_C - O4["w"] / 2) - zb1
-                            for x in (bx, bx + O4["h"]))
-    L["o4_floor_clear"] = zb0 - (FLOOR_Z + t["t"])
-    L["floor_w_bat"] = 2 * min(G.pod_halfwidth(x, FLOOR_Z + 0.5 + BTRAY["rail"], SKIN) for x in (BTRAY["x0"], BTRAY["x0"] + BTRAY["l"]))
-    # room above the battery: canopy ceiling minus (floor + rails + tray + tallest pack)
-    bz = FLOOR_Z + BTRAY["rail"] + BTRAY["t"]
+    # battery deck over the flat O4 Lite: skirts stand on the floor, the deck clears the board by O4TRAY gap
+    L["deck_z"] = deck_z()
+    L["floor_w_bat"] = 2 * min(G.pod_halfwidth(x, FLOOR_Z + 0.5, SKIN) for x in range(int(BTRAY["x0"]), int(BTRAY["x0"] + BTRAY["l"]) + 1, 2))
+    L["tunnel_w"] = BAT["w"] + 0.6 + 2 * BTRAY["wall"] - 2 * BTRAY["skirt"]
+    # room above the battery: canopy ceiling minus (deck top + tallest pack)
+    bz = L["deck_z"] + BTRAY["t"]
     L["bat_bottom"] = bz
     L["bat_room"] = min(min(G.pod_at(x)[1] - SKIN, G.pod_at(x)[1] - SKIN + TENT_C - BAT["w"] / 2)
                         for x in range(int(BTRAY["x0"]), int(BTRAY["x0"] + BTRAY["l"]) + 1, 2)) - bz
     L["fc_room"] = min(G.pod_at(x)[1] - SKIN for x in (FC["x0"], FC["x0"] + FC["l"])) - (FLOOR_Z + 1.2 + 4.0)
     return L
+
+
+def deck_z():
+    """underside of the battery deck: floor + O4 tray + standoffs + air unit + gap."""
+    t = O4TRAY
+    return FLOOR_Z + t["t"] + t["post"] + O4["h"] + t["gap"]
 
 
 def channel_wall(p0, p1, r):
@@ -161,12 +162,11 @@ L["wire_wall"] = channel_wall(SERVO_P0, BAY_P1, 1.8)
 for _k in ("servo_skin", "spar_wall", "wire_wall"):
     assert L[_k] > 1.2, (_k, L[_k])
 assert L["floor_min"] >= 1.6, ("bay floor too thin", L["floor_min"])
-assert L["floor_w_o4"] >= O4TRAY["w"] + 0.6, ("O4 tray does not fit the floor", L["floor_w_o4"])
-assert L["floor_w_bat"] >= BAT["w"] + 2 * BTRAY["wall"] + 0.6, ("battery tray does not fit the floor", L["floor_w_bat"])
+assert L["floor_w_bat"] >= BAT["w"] + 0.6 + 2 * BTRAY["wall"] + 0.6, ("battery deck does not fit the floor", L["floor_w_bat"])
+assert L["tunnel_w"] >= O4TRAY["w"] + 0.6 and L["tunnel_w"] >= O4["w"] + 0.8, ("O4 Lite does not fit between the deck skirts", L["tunnel_w"])
+assert O4TRAY["x0"] >= BTRAY["x0"] and O4TRAY["x0"] + O4TRAY["l"] <= BTRAY["x0"] + BTRAY["l"] - 30, "O4 tray must sit under the front of the deck"
 assert L["bat_room"] >= BAT["h"] + 1.0, ("battery does not fit under the canopy", L["bat_room"])
 assert L["fc_room"] >= FC["h"] + 1.0, ("FC stack does not fit under the canopy", L["fc_room"])
-assert L["o4_top_clear"] >= 0.3 and L["o4_floor_clear"] >= 0.3, ("O4 Lite does not fit upright", L["o4_top_clear"], L["o4_floor_clear"])
-assert O4TRAY["x0"] + O4TRAY["foot"] <= BTRAY["x0"] - 0.3, "O4 tray foot overlaps the battery tray"
 assert BTRAY["x0"] + BTRAY["l"] <= FC["x0"] + FC["l"] / 2 - 17 - 0.3, "battery tray overlaps the FC plate"
 
 
@@ -239,11 +239,10 @@ def tent(c=TENT_C):
 
 # ---------------------------------------------------------------- centre body (nose + body + canopy)
 def build_core():
-    st = [0, 6, 12, 18, 24, 30, 36, 42, Y_W]
+    st = [0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, Y_W]
     wing_c = loft([-a for a in reversed(st[1:])] + st)
     pod = pod_loft()
     raw = wing_c.fuse(pod).clean()
-    raw = raw.cut(box(G.NOTCH_X, 400, -Y_W - 1, Y_W + 1, -60, 80))     # prop notch: the centre body ends here
 
     # electronics bay: pod shrunk by the skin, flat floor, thicker band where canopy and body meet
     xb0, xb1 = BAY_X
@@ -293,10 +292,11 @@ def build_core():
     cw, ch, cd = CAM["w"] + CAM["fit"], CAM["h"] + CAM["fit"], CAM["d"] + CAM["recess"] + 0.5
     pocket = box(-2, cd, -cw / 2, cw / 2, -ch / 2, ch / 2).rotate(Vector(0, 0, 0), Vector(0, 1, 0), -CAM["tilt"]).translate(Vector(0, 0, cz))
     cutters.append(pocket)
-    cutters.append(box(cd - 3, xb0 + 2, -4.5, 4.5, cz - 6.0, cz + 2.0))          # cable tunnel to the bay
+    # cable tunnel to the bay, down to the level of the O4 Lite connector: the cable runs straight back with a gentle drop
+    cutters.append(box(cd - 3, xb0 + 2, -4.5, 4.5, FLOOR_Z + 2.0, cz + 2.0))
     for sg in (-1, 1):                                  # cooling intakes beside the camera, straight onto the O4 Lite
         y0, y1 = sorted((sg * INTAKES["y"][0], sg * INTAKES["y"][1]))
-        cutters.append(box(-1, xb0 + 2, y0, y1, cz - INTAKES["h"] / 2, cz + INTAKES["h"] / 2))
+        cutters.append(box(-1, xb0 + 2, y0, y1, INTAKES["z"][0], INTAKES["z"][1]))
     mag_layer = box(-50, 400, -60, 60, Z_CAN - 2.2, Z_CAN + 1)
     for mx, my in MAGNETS:
         cutters.append(cyl((mx, my, -60), (mx, my, 80), 2.6).intersect(mag_layer))
@@ -313,11 +313,19 @@ def build_core():
     zc = G.MOTOR_Z
     cutters.append(box(G.POD_X1 - 13.5, G.POD_X1 + 1, -5.65, 5.65, zc - 5.65, zc + 5.65))   # motor mount socket
     # motor wire tunnel from the bay to the motor socket
-    cutters.append(cyl((xb1 - 2, 0, -2.0), (G.POD_X1 - 12, 0, zc - 1.0), 3.0))
+    cutters.append(cyl((xb1 - 2, 0, FLOOR_Z + 6.0), (G.POD_X1 - 12, 0, zc - 1.0), 3.0))   # under the spar
     core = cut_all(raw, cutters)
-    for sg in (-1, 1):                                  # CG bumps under the wing centre section
-        core = core.fuse(Solid.makeSphere(2.0, Vector(G.X_CG, sg * 40, G.surf(40, G.X_CG, -1))))
+    # CG marks: two rounded nubs under the wing centre section, 60 mm either side, sticking out 2.5 mm. A peg rooted
+    # 3 mm inside the skin, so the fuse has real overlap (a bare 2 mm sphere on the skin was silently lost).
+    v0 = core.Volume()
+    for sg in (-1, 1):
+        zs = G.surf(60, G.X_CG, -1)
+        peg = cyl((G.X_CG, sg * 60, zs + 3.0), (G.X_CG, sg * 60, zs), 3.5)
+        tip = Solid.makeCone(3.5, 1.2, 2.5, Vector(G.X_CG, sg * 60, zs), Vector(0, 0, -1))      # blunt cone, 2.5 mm out
+        core = core.fuse(peg.fuse(tip))
     core = core.clean()
+    # the part outside the skin alone is 2 x ~45 mm3; a lost tip (spheres were dropped twice) fails this
+    assert core.Volume() > v0 + 2 * 35.0, ("CG nubs were not added", core.Volume() - v0)
     nose = core.intersect(box(-5, G.X_NOSE, -80, 80, -80, 80))
     front = core.intersect(box(G.X_NOSE, X_MID, -80, 80, -80, 80))
     rear = core.intersect(box(X_MID, 340, -80, 80, -80, 80))
@@ -335,28 +343,33 @@ def build_skid():
 
 # ---------------------------------------------------------------- trays (PLA)
 def build_battery_tray():
-    """Battery tray: flat base on two feet (the strap runs under it), side walls, front stop, strap slots,
-    lightening windows and a 5 mm scale along the wall tops to repeat the CG position of each pack."""
+    """Battery deck: a flat deck with side walls, a front stop, a strap slot pair and a 5 mm scale on the wall tops,
+    standing on two full-length side skirts. The skirts straddle the flat O4 Lite tray (front) and the ESC (rear):
+    deck, skirts and floor form a tunnel that the nose intakes blow through, over and under the air unit."""
     b = BTRAY
     x0, x1 = b["x0"], b["x0"] + b["l"]
     wi = BAT["w"] + 0.6
     wo = wi + 2 * b["wall"]
-    z0 = FLOOR_Z + b["rail"]
+    z0 = deck_z()
     zt = z0 + b["t"]
     tray = box(x0, x1, -wo / 2, wo / 2, z0, zt)
     for sy in (-1, 1):                                               # side walls
         y0, y1 = sorted((sy * wi / 2, sy * wo / 2))
         tray = tray.fuse(box(x0, x1, y0, y1, zt, zt + b["lip"]))
     tray = tray.fuse(box(x0, x0 + 1.6, -wo / 2, wo / 2, zt, zt + b["lip"] + 2))       # front stop
-    for sy in (-1, 1):                                               # feet = rails, 2 mm, strap passes between
-        tray = tray.fuse(box(x0 + 2, x1 - 2, sy * 13 - 2.5, sy * 13 + 2.5, FLOOR_Z, z0))
-    for xs in (x0 + 16, x1 - 22):                                     # strap slots (velcro 12-16 mm)
-        for sy in (-1, 1):
-            y0, y1 = sorted((sy * (wi / 2 - 0.2), sy * (wi / 2 - 3.2)))
-            tray = tray.cut(box(xs, xs + 17, y0, y1, -60, 60))
-    for xs in (x0 + 6, x0 + 38):                                     # lightening windows between the feet
-        tray = tray.cut(prism([(xs, -6.5), (xs + 22, -6.5), (xs + 22, 6.5), (xs, 6.5)]).intersect(box(-99, 999, -99, 99, z0 - 0.1, zt + 0.1)))
-    for k in range(0, int(b["l"]) - 4, 5):                           # scale on the wall tops: 0.6 mm notches, every 5 mm
+    for sy in (-1, 1):                                               # skirts down to the floor
+        y0, y1 = sorted((sy * (wo / 2 - b["skirt"]), sy * wo / 2))
+        tray = tray.fuse(box(x0, x1, y0, y1, FLOOR_Z, z0 + 0.01))
+        # cable windows in the skirts (O4 Lite power + antenna, ESC leads)
+        for xa, xb in ((x0 + 12, x0 + 24), (x1 - 24, x1 - 8)):
+            tray = tray.cut(box(xa, xb, y0 - 0.1, y1 + 0.1, FLOOR_Z + 1.5, z0 - 1.0))
+    xs = x1 - 27                                                     # one strap slot pair over the ESC (not over the O4)
+    for sy in (-1, 1):
+        y0, y1 = sorted((sy * (wi / 2 - 0.2), sy * (wi / 2 - 3.2)))
+        tray = tray.cut(box(xs, xs + 17, y0, y1, -60, 60))
+    # the deck stays closed over the O4 Lite (heat shield for the pack); lightening window over the ESC only
+    tray = tray.cut(box(x1 - 24, x1 - 4, -7, 7, z0 - 0.1, zt + 0.1))
+    for k in range(0, int(b["l"]) - 4, 5):                           # scale on the wall tops: notches every 5 mm
         deep = 0.9 if k % 10 == 0 else 0.5
         for sy in (-1, 1):
             y0, y1 = sorted((sy * wi / 2, sy * wo / 2))
@@ -365,33 +378,30 @@ def build_battery_tray():
 
 
 def build_o4_tray():
-    """Upright O4 Lite tray: a foot on the bay floor right behind the nose and a back plate standing across the bay.
-    The air unit hangs on four 3 mm standoffs (M2, 25.5 mm) on the rear face of the plate, so the bay length it takes is
-    only ~13 mm and the battery can sit far forward (CG). The plate has a big window: the air from the two nose intakes
-    goes straight through it onto the board, then back along the battery to the canopy vents. Two gussets brace it."""
+    """Flat O4 Lite tray on the bay floor, under the front of the battery deck. Four 1.5 mm standoffs (M2 on
+    25.5 mm) so air passes under the board too, an open centre, and a cable notch in the front edge. Turn the air unit
+    (90 deg steps) so that its camera connector faces forward: the camera cable then runs straight back from the
+    camera with only a gentle drop and no bend at the connector."""
     t = O4TRAY
-    x0, xf = t["x0"], t["x0"] + t["foot"]
-    w, z0 = t["w"], FLOOR_Z
+    x0, x1, w = t["x0"], t["x0"] + t["l"], t["w"]
+    z0 = FLOOR_Z
     zt = z0 + t["t"]
-    zc, half = t["zc"], O4["w"] / 2
-    xp1 = x0 + t["t"]                                          # rear face of the back plate
-    tr = box(x0, xf, -w / 2 + 2, w / 2 - 2, z0, zt)              # foot
-    tr = tr.fuse(box(x0, xp1, -w / 2, w / 2, z0, zc + half - 1.0))          # back plate
-    tr = tr.cut(box(x0 - 1, xp1 + 1, -9.5, 9.5, zc - 9.5, zc + 9.5))       # window for air + camera plug
-    tr = tr.cut(box(x0 - 1, xp1 + 1, -4.5, 4.5, z0 + 2.5, zc))            # camera cable slot down to the window
-    for sy in (-1, 1):                                                       # gussets
-        g = cq.Workplane("XZ").polyline([(xp1 - 0.1, zt - 0.1), (xf, zt - 0.1), (xp1 - 0.1, zt + t["foot"] - t["t"])]).close() \
-            .extrude(0.6, both=True).val().translate(Vector(0, sy * (w / 2 - 2.6), 0))
-        tr = tr.fuse(g)
+    cx = (x0 + x1) / 2
+    tr = box(x0, x1, -w / 2, w / 2, z0, zt)
+    tr = tr.cut(box(cx - 8.5, cx + 8.5, -8.5, 8.5, -60, 60))                      # open centre
+    tr = tr.cut(box(x0 - 1, x0 + 4, -6, 6, -60, 60))                              # camera cable notch
     p = O4["pattern"] / 2
-    for sy in (-1, 1):
-        for sz in (-1, 1):
-            c = (sy * p, zc + sz * p)
-            tr = tr.fuse(cyl((x0, c[0], c[1]), (xp1 + t["post"], c[0], c[1]), 2.4))
-    for sy in (-1, 1):
-        for sz in (-1, 1):
-            c = (sy * p, zc + sz * p)
-            tr = tr.cut(cyl((x0 - 1, c[0], c[1]), (xp1 + t["post"] + 1, c[0], c[1]), 0.85))      # M2 self-tapping
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c = (cx + sx * p, sy * p)
+            tr = tr.fuse(cyl((c[0], c[1], z0), (c[0], c[1], zt + t["post"]), 2.3))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c = (cx + sx * p, sy * p)
+            tr = tr.cut(cyl((c[0], c[1], z0 - 1), (c[0], c[1], zt + t["post"] + 1), 0.85))      # M2 self-tapping
+    for sx in (-1, 1):                                                              # two low side rails stiffen the plate
+        y0, y1 = sorted((sx * (w / 2 - 1.2), sx * w / 2))
+        tr = tr.fuse(box(x0 + 5, x1 - 5, y0, y1, zt, zt + 1.2))
     return tr.clean()
 
 
@@ -449,27 +459,6 @@ def horn_pocket_pts(grow=0.0):
     return [(x0, y0), ((x0 + x1) / 2, y0 - (x1 - x0) / 2), (x1, y0), (x1, y1), ((x0 + x1) / 2, y1 + (x1 - x0) / 2), (x0, y1)]
 
 
-def winglet_keys(panel=False, lifted=None):
-    a = G.A_SPLIT
-    (_, _), (ny, nz), ph = G.spine(a)
-    t, n = Vector(0, cos(ph), sin(ph)), Vector(0, ny, nz)
-    out = []
-    for xc in (0.30, 0.55):
-        xu, zu = G.local(a, xc, 1)
-        xl, zl = G.local(a, xc, -1)
-        assert zu - zl > KEY["t"] + 4.5, (xc, zu - zl)
-        c = V(G.world(a, (xu + xl) / 2, (zu + zl) / 2 + 0.6))
-        if panel:
-            # The joint is tilted, so the slot and its slit (which run along the joint direction t) dip towards the lower
-            # skin ahead of the joint; they must stop 1 mm above it or they cut those layers in two (found by the
-            # G-code coverage check in tools/make_bambu_projects.py, not by the CAD slice).
-            slot, sl = key_slot(c, t, (1, 0, 0), n, "mid", dn=(0, 0, 1))
-            out += [slot.intersect(lifted), sl.intersect(lifted)]     # the slot's lead-in dips too
-        else:
-            out += key_slot(c, t, (1, 0, 0), n, "mid")
-    return out
-
-
 def channel_touch_y():
     a, b, poly = SERVO_P0, BAY_P1, servo_pocket_pts()
     ex = 4.3 * math.hypot(b[0] - a[0], b[1] - a[1]) / abs(b[1] - a[1])
@@ -485,8 +474,7 @@ def channel_touch_y():
 
 
 def build_wing():
-    flat = [Y_W, 52, 60] + list(range(70, int(G.F) - 8, 10)) + [G.F]   # no two stations closer than ~5 mm
-    raw = loft(flat + [G.F + (G.A_SPLIT - G.F) * k / 3 for k in range(1, 4)])   # ends exactly on the winglet joint
+    raw = loft([Y_W] + list(range(80, int(G.F) - 4, 10)) + [G.F])   # no two stations closer than ~5 mm
     # Tools are copies of the wing itself moved down, never a separately lofted surface (AngelWing lesson:
     # two lofts of the "same" shape differ by a few tenths of a millimetre, which is the whole skin).
     def sunk(dz):
@@ -498,7 +486,7 @@ def build_wing():
     cut = []
 
     # 1. ribs
-    yr0, yr1 = Y_W - 1, G.F - 4.0
+    yr0, yr1 = Y_W - 1, G.F - 10.0          # ribs stop before the tip: the winglet plug goes in there
     ys = [yr0 + (yr1 - yr0) * k / 30 for k in range(31)]
     planform = prism([(G.le(y) + 7, y) for y in ys] + [(G.hinge_x(y) - 9, y) for y in reversed(ys)])
     ca, cb = V(SERVO_P0), V(BAY_P1)
@@ -506,7 +494,7 @@ def build_wing():
     clear = [prism(servo_pocket_pts(2.5)),
              box(SPAR["x"] - 4.6, SPAR["x"] + 4.6, 0, SPAR["half"] + 3, -80, 80),
              prism([(ca.x + cn.x, ca.y + cn.y), (cb.x + cn.x, cb.y + cn.y), (cb.x - cn.x, cb.y - cn.y), (ca.x - cn.x, ca.y - cn.y)])]
-    clear += [box(x - 3.2, x + 3.2, Y_SPLIT_ - 19, Y_SPLIT_ + 11, -80, 80) for x in SPLIT_KEYS_X]
+    clear += [box(x - 6.5, x + 6.5, Y_SPLIT_ - 14, Y_SPLIT_ + 11, -80, 80) for x in SPLIT_KEYS_X]
     clear += [box(x - 6.5, x + 6.5, 0, Y_W + 11, -80, 80) for x in ROOT_KEYS_X]
     rib_zone = cut_all(under.intersect(planform), clear)
     n_ribs = 0
@@ -556,13 +544,12 @@ def build_wing():
     # 5. horn pocket in the elevon, from the top, closed at the bottom
     cut.append(prism(horn_pocket_pts()).intersect(sunk(-0.9)))
 
-    # 6. joint keys: two upright keys + one flat elevon key at the panel split, two flat keys at the winglet
+    # 6. joint keys at the panel split: two flat keys in the wing + one flat key in the elevon (slits to the underside)
     for x in SPLIT_KEYS_X:
-        assert G.surf(Y_SPLIT_, x, 1) - G.surf(Y_SPLIT_, x, -1) > KEY["w"] + 2.0, x
-        cut += key_slot((x, Y_SPLIT_, G.zmid(Y_SPLIT_, x)), (0, 1, 0), (0, 0, 1), (1, 0, 0), "end")
+        assert G.surf(Y_SPLIT_, x, 1) - G.surf(Y_SPLIT_, x, -1) > KEY["t"] + 6.0, x
+        cut += key_slot((x, Y_SPLIT_, G.zmid(Y_SPLIT_, x)), (0, 1, 0), (1, 0, 0), (0, 0, 1), "mid")
     xe = G.hinge_x(Y_SPLIT_) + 12.0
     cut += key_slot((xe, Y_SPLIT_, G.zmid(Y_SPLIT_, xe)), (0, 1, 0), (1, 0, 0), (0, 0, 1), "mid")
-    cut += winglet_keys(panel=True, lifted=raw.translate(Vector(0, 0, 1.0)))
 
     # 7. glued wing root: three flat keys, slits to the underside
     for x in ROOT_KEYS_X:
@@ -572,10 +559,51 @@ def build_wing():
     body = cut_all(raw, cut).clean()
     inner = body.intersect(box(-50, 500, 0, Y_SPLIT_, -80, 80))
     outer = body.intersect(box(-50, 500, Y_SPLIT_, 400, -80, 120))
-    stw = [G.A_SPLIT + (G.F + G.ARC - G.A_SPLIT) * k / 4 for k in range(5)] + [G.F + G.ARC + G.WL_L * k / 5 for k in range(1, 6)]
-    winglet = cut_all(loft(stw), winglet_keys()).clean()
     print("ribs: %d" % n_ribs)
-    return inner, outer, winglet
+    return inner, outer, build_winglet()
+
+
+def winglet_outline():
+    """outline (x, z) of the flat winglet as measured on the Flik: root along the whole tip chord, tall, raked top."""
+    wl, y0 = WINGLET, G.F
+    xle, xte = G.le(y0), G.te(y0)
+    zb = min(G.surf(y0, x, -1) for x in (xle + 5 + k * (xte - xle - 10) / 10 for k in range(11))) - 0.5
+    hgt = wl["h"]
+    return [(xle + 2, zb), (xte + 6, zb), (xte + 12, zb + hgt), (xte - 45, zb + hgt),
+            (xle + 46, zb + 0.82 * hgt), (xle + 24, zb + 0.55 * hgt), (xle + 9, zb + 0.25 * hgt)]
+
+
+def tip_section(off, x0c, x1c, n=24):
+    y0 = G.F
+    fr = [x0c + (x1c - x0c) * k / n for k in range(n + 1)]
+    lower = fr[1:] if x0c == 0.0 else fr          # at the leading edge upper and lower surface share one point
+    return [G.local(y0, xc, 1, off) for xc in reversed(fr)] + [G.local(y0, xc, -1, off) for xc in lower]
+
+
+def build_winglet():
+    """Returns (tip cap, printed winglet).
+    Tip cap: a hollow plug (the tip section shrunk by 0.7 mm) that slides into the open top of the vase-printed outer
+    panel, closes it and carries the glue, on a 0.8 mm flange the size of the tip. The winglet itself is cut from 2 mm
+    coroplast (or 3 mm Depron) with out/winglet_template.dxf and glued onto the flange with UHU Por or hot glue, like
+    the flat-cut winglets of the original. Printed winglet: the same plug on a 1.2 mm LW-PLA plate - about 10 g heavier for both."""
+    wl, y0 = WINGLET, G.F
+    plug = cq.Workplane("XZ").polyline(tip_section(wl["plug_off"], 0.04, 0.82)).close().extrude(wl["plug"]).val().translate(Vector(0, y0, 0))
+    hole = cq.Workplane("XZ").polyline(tip_section(wl["plug_off"] + wl["plug_wall"], 0.07, 0.78)).close().extrude(wl["plug"] + 1) \
+        .val().translate(Vector(0, y0 + 0.5, 0))
+    plug = plug.cut(hole)
+    flange = cq.Workplane("XZ").polyline(tip_section(0.0, 0.0, 1.0, 36)).close().extrude(-wl["flange"]).val().translate(Vector(0, y0, 0))
+    cap = plug.fuse(flange).clean()
+    plate_ = cq.Workplane("XZ").polyline(winglet_outline()).close().extrude(-wl["t"]).val().translate(Vector(0, y0, 0))
+    full = plug.fuse(plate_).clean()
+    return cap, full
+
+
+def export_winglet_template(path):
+    """1:1 DXF of the winglet outline, for cutting it from sheet."""
+    pts = winglet_outline()
+    xs, zs = [p[0] for p in pts], [p[1] for p in pts]
+    w = cq.Workplane("XY").polyline([(x - min(xs), z - min(zs)) for x, z in pts]).close()
+    cq.exporters.export(w, path)
 
 
 Y_SPLIT_ = G.Y_SPLIT
@@ -703,14 +731,13 @@ def main():
         "02a_body_front": (body[0], "LW-PLA", WHITE, [(Y, -90)], (0, 0, 0)),
         "02b_body_rear": (body[1], "LW-PLA", WHITE, [(Y, -90)], (30, 0, 0)),
         "05_canopy": (canopy, "LW-PLA", ORANGE, [], (0, 0, 70)),
-        "06_battery_tray": (build_battery_tray(), "PLA", BLUE, [], (0, 0, 110)),
-        "07_o4_lite_tray": (build_o4_tray(), "PLA", BLUE, [(Y, -90)], (0, 0, 95)),   # printed lying on the back plate, posts up
+        "06_battery_tray": (build_battery_tray(), "PLA", BLUE, [], (0, 0, 110)),   # stands on its skirts; the deck bridges 32 mm
+        "07_o4_lite_tray": (build_o4_tray(), "PLA", BLUE, [], (0, 0, 60)),
         "08_fc_plate": (build_fc_plate(), "PLA", BLUE, [], (0, 0, 95)),
         "13_belly_skid": (build_skid(), "PLA", RED, [(X, 90), (Z, 90)], (0, 0, -45)),
     })
     if only != "core":
         inner, outer, winglet = build_wing()
-        ph = math.degrees(G.spine(G.A_SPLIT)[2])
         cap, mplate = build_motor_mount()
         horn, key = build_horn(), build_key()
         link, link_flat = build_hinge_link()
@@ -720,13 +747,15 @@ def main():
             "03_wing_inner_L": (mirror_y(inner), VASE, WHITE, [(X, -90), (Z, 90)], (0, -60, 0)),
             "04_wing_outer_R": (outer, VASE, WHITE, [(X, 90), (Z, 90)], (0, 100, 0)),
             "04_wing_outer_L": (mirror_y(outer), VASE, WHITE, [(X, -90), (Z, 90)], (0, -100, 0)),
-            "04c_winglet_R": (winglet, VASE, ORANGE, [(X, 90 - ph), (Z, 90)], (0, 135, 25)),
-            "04c_winglet_L": (mirror_y(winglet), VASE, ORANGE, [(X, -(90 - ph)), (Z, 90)], (0, -135, 25)),
+            "04c_winglet_cap_R": (winglet[0], "LW-PLA", ORANGE, [(X, -90)], (0, 40, 0)),        # flange down, plug up
+            "04c_winglet_cap_L": (mirror_y(winglet[0]), "LW-PLA", ORANGE, [(X, 90)], (0, -40, 0)),
+            "04d_winglet_printed_R_optional": (winglet[1], "LW-PLA", ORANGE, [(X, -90)], (0, 40, 0)),
+            "04d_winglet_printed_L_optional": (mirror_y(winglet[1]), "LW-PLA", ORANGE, [(X, 90)], (0, -40, 0)),
             "09_motor_cap": (cap, "PLA", GREY, [(Y, 90)], (50, 0, 0)),
             "10_motor_plate": (mplate, "PLA", BLACK, [(Y, 90)], (75, 0, 0)),
             "11_horn_R": (horn, "PLA", BLACK, [(X, 90)], (20, 60, 35)),
             "11_horn_L": (mirror_y(horn), "PLA", BLACK, [(X, 90)], (20, -60, 35)),
-            "12_joint_key_x20": (key, "PLA", BLACK, [(Y, 90)], (0, 85, 0)),
+            "12_joint_key_x16": (key, "PLA", BLACK, [(Y, 90)], (0, 85, 0)),
             "14_hinge_link_x8": (link, "TPU", BLACK, link_flat, (0, 60, 30)),
         })
     asm = cq.Assembly(name="FlikWing_483")
@@ -752,6 +781,7 @@ def main():
             name, mat, shape.Volume() / 1000, shape.Area() / 100, bb.xlen, bb.ylen, bb.zlen, fit[0], fit[1]))
     if only != "core":
         asm.save(os.path.join(OUT, "step", "FlikWing_assembly.step"))
+        export_winglet_template(os.path.join(OUT, "winglet_template.dxf"))
     geo = dict(span=G.SPAN, area_dm2=round(G.AREA / 1e4, 2), mac=round(G.MAC, 1), x_np=round(G.X_NP, 1), x_cg=round(G.X_CG, 1),
                le_sweep=round(math.degrees(G.LE_SWEEP), 1), root_chord=round(G.chord(0), 1), tip_chord=round(G.chord(G.F), 1),
                length=round(G.LENGTH_WITH_MOTOR), layout={k: round(v, 2) for k, v in L.items()})
